@@ -18,9 +18,19 @@ Laravel 12 serves the Expo Router web build and football feed on the same domain
 3. On a new installation with no application key, run `php composer.phar install --no-dev --optimize-autoloader` followed by `php artisan key:generate`. Preserve the key across updates.
 4. Open `/redeploy.php` in the browser. For cPanel Git Version Control use Manage → Pull or Deploy → Update from Remote → Deploy HEAD Commit. After updating the checkout, cPanel invokes the same PHP script with `--no-pull`.
 5. Run `php artisan football:fixtures`, then supervise one `php artisan football:live` process bound to `127.0.0.1:8090`. Preserve `storage/app/private/football/` across deployments. See [FOOTBALL.md](FOOTBALL.md) for imports and the lineup cache.
-6. Use TLS and allow WebSocket upgrades on `/endpoints/ws`. The supplied Apache rule uses `mod_proxy` and `mod_proxy_wstunnel` on the default port. If per-directory proxying is disabled, ask the host to proxy that path to `ws://127.0.0.1:8090/` in the virtual host. Keep the listener private. The relay accepts the origin in `APP_URL` by default in production. If both www and bare domains serve the app, list both HTTPS origins in `FOOTBALL_ORIGINS`, separated by commas.
+6. Configure the public HTTPS server for [WebSocket upgrades](#websocket-proxy). The relay accepts the origin in `APP_URL` by default in production. If both www and bare domains serve the app, list both HTTPS origins in `FOOTBALL_ORIGINS`, separated by commas.
 
 The browser uses the current host and upgrades to WSS on HTTPS. After 2.5 seconds without the initial fixtures frame it tries one HTTP snapshot. That endpoint uses local files only. A server without a running relay can show previously imported fixtures and lineups, but live scores and match details need the relay. Set `EXPO_PUBLIC_FOOTBALL_WS_URL` to the full WSS URL for iOS and Android production builds.
+
+## WebSocket proxy
+
+For Nginx in front of the application, the hosting administrator should include [football-ws.conf](deploy/nginx/football-ws.conf) in the `balkanfantasy.com` HTTPS server block. It routes only `/endpoints/ws` to the loopback relay and forwards the WebSocket upgrade headers. Keep port 8090 private. The proxy and the running `php artisan football:live` process must share the same loopback interface. The domain needs a valid certificate covering `balkanfantasy.com`.
+
+Validate with `nginx -t` before reloading Nginx. A Git deployment updates the example file in the checkout. Only the hosting administrator can install it in the active Nginx configuration. See [Nginx WebSocket proxying](https://nginx.org/en/docs/http/websocket.html) and [cPanel domain includes](https://docs.cpanel.net/knowledge-base/nginx/customize-reverse-proxy-nginx-configurations/).
+
+When Apache handles the upgrade, `public/.htaccess` uses `mod_proxy` with `mod_proxy_wstunnel` or [mod_proxy_http on Apache 2.4.47+](https://httpd.apache.org/docs/2.4/mod/mod_proxy.html#ws). An upstream proxy must pass the upgrade headers for this rule to run.
+
+Open the app and check the browser Network panel. The request to `wss://balkanfantasy.com/endpoints/ws` should return 101 and receive `fixtures` and `players` frames. A normal HTTP GET without a WebSocket handshake returns 426 by design. If a real handshake reaches Laravel with `upgrade_header_missing`, check the forwarding of `Upgrade` and `Connection` on the front proxy. For `upgrade_not_proxied`, check Apache modules and rewrite rules.
 
 ## Updates
 
