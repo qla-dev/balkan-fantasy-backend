@@ -49,11 +49,10 @@ if ($method === 'GET') {
     <?php } else { ?>
         <p>Preuzmi zadnju verziju s GitHuba, instaliraj pakete i pokreni preostale migracije baze.</p>
         <form method="post" action="/redeploy.php">
-            <label for="token">Token za objavu</label>
-            <input id="token" type="password" name="token" autocomplete="current-password" required minlength="32">
+            <label for="token">Lozinka ili token za objavu</label>
+            <input id="token" type="password" name="token" autocomplete="current-password" required>
             <button type="submit">Pokreni objavu</button>
         </form>
-        <p>Token se nalazi na serveru u <code>storage/app/private/deploy.token</code>. Za prvu objavu pokreni Deploy HEAD Commit u cPanelu.</p>
     <?php } ?>
 </main>
 </body>
@@ -74,9 +73,15 @@ if (! $https) {
 }
 $token = trim((string) @file_get_contents($tokenPath));
 $submitted = $_SERVER['HTTP_X_DEPLOY_TOKEN'] ?? $_POST['token'] ?? '';
-if (strlen($token) < 32 || ! is_string($submitted) || ! hash_equals($token, $submitted)) {
+// A password hash replaces the generated token. Never accept the hash itself as a token.
+$valid = is_string($submitted) && $submitted !== '' && (
+    str_starts_with($token, '$')
+        ? strlen($submitted) <= 72 && ! str_contains($submitted, "\0") && password_verify($submitted, $token)
+        : strlen($token) >= 32 && hash_equals($token, $submitted)
+);
+if (! $valid) {
     http_response_code(403);
-    exit("Provjeri token za objavu na serveru.\n");
+    exit("Provjeri lozinku ili token za objavu.\n");
 }
 if (! function_exists('proc_open') || ! is_executable('/bin/bash')) {
     http_response_code(503);

@@ -26,7 +26,9 @@ The browser uses the current host and upgrades to WSS on HTTPS. After 2.5 second
 
 After pulling changes, run `bash scripts/deploy.sh` or use cPanel Git deployment via `.cpanel.yml`. Review pending migrations before deployment. Restart the supervised relay after changes to the football code, environment or fixture directory.
 
-The first CLI or cPanel deployment creates `storage/app/private/deploy.token` on the server. Keep it out of Git and URLs. Open `https://balkanfantasy.com/redeploy.php`, enter that token and press **Pokreni objavu**. A GET request only displays instructions or the form. Automation can send an HTTPS POST with the token in the `X-Deploy-Token` header. The handler requires PHP proc_open and a checkout with Git access. It runs `git pull --ff-only` and the deploy script. Logs are written to `storage/logs/deploy.log`. If the site was installed from a ZIP, set up a Git checkout before using web updates.
+The first CLI or cPanel deployment creates `storage/app/private/deploy.token` if missing. To use a password, provision this file privately with a PHP bcrypt hash of the password (up to 72 bytes). Replacing the file invalidates the previous token. Keep this file out of Git and public downloads. Later deployments preserve it.
+
+Open `https://balkanfantasy.com/redeploy.php`, enter the original password or generated token and press **Pokreni objavu**. A GET request only displays instructions or the form. Automation can send an HTTPS POST with the credential in the `X-Deploy-Token` header. The handler requires PHP proc_open and a checkout with Git access. It runs `git pull --ff-only` and the deploy script. Logs are written to `storage/logs/deploy.log`. If the site was installed from a ZIP, set up a Git checkout before using web updates.
 
 Check `/up` and `/endpoints` after installation. The static Expo screens can load even while Laravel is down. For a 500 response check the cPanel PHP error log and `storage/logs/laravel.log`, the PHP version, `vendor/autoload.php`, the production environment file and the write permissions above. Keep `APP_DEBUG=false` on the public server.
 
