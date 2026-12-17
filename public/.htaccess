@@ -22,9 +22,10 @@ DirectoryIndex index.html index.php
     RewriteCond %{REQUEST_METHOD} ^(?:GET|HEAD)$
     RewriteRule ^(?:(?:setup|create-team|matches|leagues|transfers|more|settings)|(?:league|match|player|transfer)/[^/.]+)/?$ index.html [L]
 
-    <IfModule mod_proxy_wstunnel.c>
+    # Apache 2.4.47+ can tunnel ws:// through mod_proxy_http without mod_proxy_wstunnel.
+    <IfModule mod_proxy.c>
         RewriteCond %{HTTP:Upgrade} ^websocket$ [NC]
-        RewriteRule ^endpoints/ws$ ws://127.0.0.1:8090/ [P,L]
+        RewriteRule ^endpoints/ws/?$ ws://127.0.0.1:8090/ [P,L]
     </IfModule>
 
     # Handle Authorization Header

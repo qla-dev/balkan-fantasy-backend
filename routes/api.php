@@ -19,7 +19,12 @@ Route::get('/api/football', function () {
     return response()->json($snapshot)->header('Cache-Control', 'public, max-age=30');
 });
 
-// WebSocket upgrades are normally intercepted by the web server before PHP.
-Route::get('/ws', fn () => response()->json(['message' => 'WebSocket upgrade required.'], 426, [
-    'Upgrade' => 'websocket',
-]));
+// A successful upgrade never reaches Laravel. Report only which step was missed.
+Route::get('/ws', function () {
+    $upgrade = strcasecmp((string) request()->header('Upgrade'), 'websocket') === 0;
+
+    return response()->json([
+        'message' => 'WebSocket upgrade required.',
+        'reason' => $upgrade ? 'upgrade_not_proxied' : 'upgrade_header_missing',
+    ], 426, ['Upgrade' => 'websocket', 'Cache-Control' => 'no-store']);
+});

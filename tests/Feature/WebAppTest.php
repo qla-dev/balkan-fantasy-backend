@@ -25,7 +25,9 @@ class WebAppTest extends TestCase
     {
         $this->get('/endpoints')->assertOk()->assertJsonPath('app', 'Balkan Fantasy');
         $this->get('/up')->assertOk();
-        $this->get('/endpoints/ws')->assertStatus(426);
+        $this->get('/endpoints/ws')->assertStatus(426)->assertJsonPath('reason', 'upgrade_header_missing');
+        $this->get('/endpoints/ws', ['Upgrade' => 'websocket'])
+            ->assertStatus(426)->assertJsonPath('reason', 'upgrade_not_proxied');
         foreach (['/endpoints/api/missing', '/api/missing'] as $path) {
             $this->get($path)->assertNotFound()->assertHeader('Content-Type', 'application/json');
         }
