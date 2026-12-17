@@ -13,6 +13,14 @@ DirectoryIndex index.html index.php
 
     RewriteEngine On
     RewriteRule (^|/)\.(?!well-known(?:/|$)) - [F]
+    RewriteRule ^\.well-known/(?:acme-challenge|pki-validation)/[A-Za-z0-9._-]+$ - [L]
+
+    # Also support the cPanel URL when the vhost already points at public/.
+    RewriteRule ^public/redeploy\.php$ redeploy.php [L]
+
+    # Expo deep links must work before Composer or the API has been bootstrapped.
+    RewriteCond %{REQUEST_METHOD} ^(?:GET|HEAD)$
+    RewriteRule ^(?:(?:setup|create-team|matches|leagues|transfers|more|settings)|(?:league|match|player|transfer)/[^/.]+)/?$ index.html [L]
 
     <IfModule mod_proxy_wstunnel.c>
         RewriteCond %{HTTP:Upgrade} ^websocket$ [NC]

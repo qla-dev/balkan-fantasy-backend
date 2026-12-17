@@ -2,20 +2,104 @@
 
 declare(strict_types=1);
 
-// Optional cPanel trigger. The token is provisioned separately on the server.
+// Keep this page usable before Composer installs Laravel.
 $root = dirname(__DIR__);
-$token = trim((string) @file_get_contents($root.'/storage/app/private/deploy.token'));
-if (($_SERVER['REQUEST_METHOD'] ?? '') !== 'POST'
-    || empty($_SERVER['HTTPS']) || $_SERVER['HTTPS'] === 'off'
-    || strlen($token) < 32
-    || ! hash_equals($token, $_SERVER['HTTP_X_DEPLOY_TOKEN'] ?? '')) {
-    http_response_code(404);
+$method = $_SERVER['REQUEST_METHOD'] ?? 'GET';
+$https = in_array(strtolower($_SERVER['HTTPS'] ?? ''), ['on', '1'], true);
+$tokenPath = $root.'/storage/app/private/deploy.token';
+header('Cache-Control: no-store');
+header('X-Robots-Tag: noindex, nofollow');
+header('Referrer-Policy: no-referrer');
+header("Content-Security-Policy: default-src 'none'; style-src 'unsafe-inline'; form-action 'self'; frame-ancestors 'none'; base-uri 'none'");
+
+if ($method === 'HEAD') {
     exit;
 }
 
-set_time_limit(0);
+if ($method === 'GET') {
+    header('Content-Type: text/html; charset=utf-8');
+    ?>
+<!doctype html>
+<html lang="bs">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Objava aplikacije · Balkan Fantasy</title>
+    <style>
+        * { box-sizing: border-box }
+        body { margin: 0; color: #15161b; font: 16px/1.55 system-ui, sans-serif; background: #f6f6f8 }
+        main { max-width: 30rem; margin: 12vh auto 0; padding: 1.5rem }
+        strong { font-size: .8rem; letter-spacing: .09em; color: #cf002c }
+        h1 { margin: .4rem 0; line-height: 1.2; letter-spacing: -.04em }
+        p { color: #515361 }
+        input, button { display: block; width: 100%; font: inherit; padding: .8rem 1rem; border-radius: .8rem }
+        input { border: 1px solid #cbcbd2; margin: .4rem 0 1rem }
+        button { border: 0; background: #d4002d; color: white; font-weight: 700; cursor: pointer }
+        code { overflow-wrap: anywhere }
+        a { color: #bb0027 }
+    </style>
+</head>
+<body>
+<main>
+    <strong>BALKAN FANTASY</strong>
+    <h1>Objava aplikacije</h1>
+    <?php if (! $https) { ?>
+        <p>Za objavu je potreban HTTPS. Ako preglednik prijavi grešku certifikata, provjeri SSL za domenu u cPanelu.</p>
+        <a href="https://balkanfantasy.com/redeploy.php">Otvori sigurnu vezu</a>
+    <?php } else { ?>
+        <p>Preuzmi zadnju verziju s GitHuba, instaliraj pakete i pokreni preostale migracije baze.</p>
+        <form method="post" action="/redeploy.php">
+            <label for="token">Token za objavu</label>
+            <input id="token" type="password" name="token" autocomplete="current-password" required minlength="32">
+            <button type="submit">Pokreni objavu</button>
+        </form>
+        <p>Token se nalazi na serveru u <code>storage/app/private/deploy.token</code>. Za prvu objavu pokreni Deploy HEAD Commit u cPanelu.</p>
+    <?php } ?>
+</main>
+</body>
+</html>
+    <?php
+    exit;
+}
+
 header('Content-Type: text/plain; charset=utf-8');
-header('Cache-Control: no-store');
+if ($method !== 'POST') {
+    header('Allow: GET, HEAD, POST');
+    http_response_code(405);
+    exit;
+}
+if (! $https) {
+    http_response_code(403);
+    exit("Za objavu je potreban HTTPS.\n");
+}
+$token = trim((string) @file_get_contents($tokenPath));
+$submitted = $_SERVER['HTTP_X_DEPLOY_TOKEN'] ?? $_POST['token'] ?? '';
+if (strlen($token) < 32 || ! is_string($submitted) || ! hash_equals($token, $submitted)) {
+    http_response_code(403);
+    exit("Provjeri token za objavu na serveru.\n");
+}
+if (! function_exists('proc_open') || ! is_executable('/bin/bash')) {
+    http_response_code(503);
+    exit("Hosting ne dozvoljava pokretanje skripte iz PHP-a. Koristi cPanel Git deployment.\n");
+}
+if (! is_dir($root.'/.git')) {
+    http_response_code(409);
+    exit("Za ažuriranje s GitHuba potreban je Git repozitorij na serveru.\n");
+}
+if (! is_file($root.'/.env')) {
+    http_response_code(503);
+    exit("Prvo postavi produkcijski .env na serveru.\n");
+}
+
+if (function_exists('set_time_limit')) {
+    set_time_limit(0);
+}
+if (! is_writable($root.'/storage/logs')) {
+    http_response_code(500);
+    echo "PHP nema pravo pisanja u storage/logs.\n";
+    exit;
+}
+
 $log = $root.'/storage/logs/deploy.log';
 $process = proc_open(['/bin/bash', 'scripts/deploy.sh', '--pull'], [
     0 => ['file', '/dev/null', 'r'],
@@ -25,6 +109,6 @@ $process = proc_open(['/bin/bash', 'scripts/deploy.sh', '--pull'], [
 
 if (! is_resource($process) || proc_close($process) !== 0) {
     http_response_code(500);
-    exit("Deployment failed. Check storage/logs/deploy.log.\n");
+    exit("Objava nije uspjela. Provjeri storage/logs/deploy.log.\n");
 }
-echo "Balkan Fantasy deployed.\n";
+echo "Balkan Fantasy je uspješno objavljen.\n";

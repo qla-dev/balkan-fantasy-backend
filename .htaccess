@@ -10,6 +10,8 @@ DirectoryIndex index.html index.php
 <IfModule mod_rewrite.c>
     RewriteEngine On
     RewriteRule (^|/)\.(?!well-known(?:/|$)) - [F]
+    # cPanel writes domain validation files into the configured document root.
+    RewriteRule ^\.well-known/(?:acme-challenge|pki-validation)/[A-Za-z0-9._-]+$ - [L]
     RewriteRule ^public(?:/|$) - [L]
     RewriteRule ^(.*)$ public/$1 [L]
 </IfModule>
