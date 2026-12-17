@@ -1,0 +1,13 @@
+* text=auto eol=lf
+
+*.blade.php diff=html
+*.css diff=css
+*.html diff=html
+*.md diff=markdown
+*.php diff=php
+/public/_expo/** -text -diff linguist-generated=true
+/public/assets/** -text linguist-generated=true
+
+/.github export-ignore
+CHANGELOG.md export-ignore
+.styleci.yml export-ignore

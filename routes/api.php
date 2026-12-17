@@ -1,0 +1,25 @@
+<?php
+
+use App\Football\FixtureDirectory;
+use App\Football\PlayerDirectory;
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\Route;
+
+Route::get('/', fn () => ['app' => 'Balkan Fantasy', 'version' => '1.0.0']);
+
+// Serve the last local directory if the browser cannot reach the live relay.
+Route::get('/api/football', function () {
+    $snapshot = Cache::store('file')->remember('football:web-snapshot', 60, function () {
+        $fixtures = FixtureDirectory::load();
+        $players = new PlayerDirectory(PlayerDirectory::recentFixtures($fixtures));
+
+        return ['fixtures' => array_values($fixtures), 'clubs' => $players->clubs($fixtures)];
+    });
+
+    return response()->json($snapshot)->header('Cache-Control', 'public, max-age=30');
+});
+
+// WebSocket upgrades are normally intercepted by the web server before PHP.
+Route::get('/ws', fn () => response()->json(['message' => 'WebSocket upgrade required.'], 426, [
+    'Upgrade' => 'websocket',
+]));

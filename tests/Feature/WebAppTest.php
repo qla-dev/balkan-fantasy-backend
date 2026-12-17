@@ -1,0 +1,53 @@
+<?php
+
+namespace Tests\Feature;
+
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Storage;
+use Tests\TestCase;
+
+class WebAppTest extends TestCase
+{
+    public function test_home_and_direct_links_serve_the_same_expo_build(): void
+    {
+        foreach (['/', '/matches', '/setup', '/match/321', '/player/sp-23', '/league/1', '/transfer/sp-17'] as $url) {
+            $page = $this->get($url)->assertOk();
+            $this->assertSame(public_path('index.html'), $page->baseResponse->getFile()->getPathname());
+        }
+        $html = file_get_contents(public_path('index.html'));
+        $this->assertStringContainsString('<title>Balkan Fantasy</title>', $html);
+        $this->assertSame(1, preg_match('#src="(/_expo/[^"]+\.js)"#', $html, $matches));
+        $this->assertFileExists(public_path(ltrim($matches[1], '/')));
+    }
+
+    public function test_backend_and_missing_assets_do_not_serve_expo_html(): void
+    {
+        $this->get('/endpoints')->assertOk()->assertJsonPath('app', 'Balkan Fantasy');
+        $this->get('/up')->assertOk();
+        $this->get('/endpoints/ws')->assertStatus(426);
+        foreach (['/endpoints/api/missing', '/api/missing'] as $path) {
+            $this->get($path)->assertNotFound()->assertHeader('Content-Type', 'application/json');
+        }
+        foreach (['/assets/missing.png', '/_expo/missing.js', '/.env', '/.git/config', '/composer.json'] as $path) {
+            $this->get($path)->assertNotFound();
+        }
+    }
+
+    public function test_snapshot_reads_local_data_and_keeps_the_latest_score(): void
+    {
+        Http::preventStrayRequests();
+        Storage::fake('local');
+        config(['football.leagues' => [222 => 'BiH'], 'cache.stores.file.driver' => 'array']);
+        $fixture = ['id' => 123, 'country' => 'BiH', 'kickoff' => 100, 'status' => 'inprogress', 'homeScore' => 1];
+        Storage::disk('local')->put('football/222-last.json', json_encode([$fixture]));
+        Cache::store('file')->put('football-score:123', [
+            'received' => time() + 10, 'fixture' => ['homeScore' => 2] + $fixture,
+        ]);
+
+        $this->get('/endpoints/api/football')->assertOk()
+            ->assertJsonCount(1, 'fixtures')->assertJsonPath('fixtures.0.homeScore', 2)
+            ->assertJsonPath('clubs', []);
+        Http::assertNothingSent();
+    }
+}

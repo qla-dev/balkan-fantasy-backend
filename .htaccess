@@ -1,0 +1,15 @@
+# For cPanel installations where the checkout itself is the document root.
+# Prefer setting the document root to public/ whenever possible.
+Options -Indexes -MultiViews
+DirectoryIndex index.html index.php
+
+<IfModule !mod_rewrite.c>
+    Require all denied
+</IfModule>
+
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    RewriteRule (^|/)\.(?!well-known(?:/|$)) - [F]
+    RewriteRule ^public(?:/|$) - [L]
+    RewriteRule ^(.*)$ public/$1 [L]
+</IfModule>
