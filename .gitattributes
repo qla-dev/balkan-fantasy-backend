@@ -5,6 +5,7 @@
 *.html diff=html
 *.md diff=markdown
 *.php diff=php
+/composer.phar binary
 /public/_expo/** -text -diff linguist-generated=true
 /public/assets/** -text linguist-generated=true
 
