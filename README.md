@@ -4,10 +4,11 @@ Laravel 12 serves the Expo Router web build and HTTP API on Leftor. Northflank r
 
 ## Match advertising
 
-The Expo source supplies the AdSense ownership tag and `ads.txt`. On localhost, append `?previewAds=1` to a match URL to preview the two sizes without requesting live ads. The match list and match details skip placements with too little content. The app uses Google placements on English and German screens. Use direct HTTPS image and destination URLs under `sponsor` in `native/ads.json` for the Bosnian screens.
+The Expo source supplies the AdSense ownership tag, `ads.txt` and `app-ads.txt`. On localhost, append `?previewAds=1` to a match URL to preview the two sizes without requesting live ads. The match list and match details skip placements with too little content. The app uses Google placements on English and German screens. Use direct HTTPS image and destination URLs under `sponsor` in `native/ads.json` for the Bosnian screens.
 
-* On the web, check that `balkanfantasy.com` is approved in AdSense. Set up Privacy & messaging. With both web slots empty the production site loads Google's Auto ads script on supported match screens. Enable Auto ads in AdSense and exclude non-match routes. For controlled placement use the numeric display slots for 300 × 250 and 320 × 50 instead, and turn off Auto ads.
-* For each native platform supply the AdMob app ID and both Banner unit IDs in `native/ads.json`. Configure AdMob Privacy & messaging, link the developer website and verify the app-ads.txt entry with the actual AdMob publisher. Rebuild the native clients after changing app IDs. Development builds use Google's test banners. Release builds omit missing units.
+* The website uses two manually placed AdSense display units, 300 × 250 and 320 × 50. Check site approval and Privacy & messaging in AdSense. Leave Auto ads off to keep ads within the configured placements.
+* The Android and iOS entries in `native/ads.json` each have an AdMob app ID and two Banner unit IDs. Rebuild both native clients after changing app IDs. Development and EAS preview builds use Google's test banners. Production builds check consent through the Google User Messaging Platform before requesting ads.
+* Configure AdMob Privacy & messaging for both apps. When the store listings are available, set the developer website to `https://balkanfantasy.com`, link each listing in AdMob and check that AdMob verifies `https://balkanfantasy.com/app-ads.txt`.
 * The optional desktop utility `scripts/ads-setup.py` uses Python with Tk and `google-auth-oauthlib`. It opens the OAuth client file chooser, asks Google for management access and attempts to create only missing Balkan Fantasy resources for the configured publisher. Google restricts the creation methods to approved projects. The utility prints public IDs for the configuration. Keep the downloaded OAuth file outside both repositories.
 
 | URL | Purpose |

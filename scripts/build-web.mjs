@@ -31,7 +31,7 @@ const frameCss = html.match(/href="\/(_expo\/static\/css\/AppFrame-[a-f0-9]+\.cs
 if (!frameCss || !existsSync(join(dist, frameCss))) throw new Error('Missing desktop frame stylesheet.');
 
 // Copy only Expo outputs. Laravel owns public/index.php and public/.htaccess.
-for (const name of ['assets', '_expo', 'favicon.ico', 'index.html', 'ads.txt']) {
+for (const name of ['assets', '_expo', 'favicon.ico', 'index.html', 'ads.txt', 'app-ads.txt']) {
   cpSync(join(dist, name), join(output, name), { recursive: true });
 }
 const bundles = join(output, '_expo/static/js/web');
