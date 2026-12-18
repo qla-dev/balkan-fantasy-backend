@@ -9,13 +9,25 @@
     <title>Balkan Fantasy</title>
     <style id="expo-reset">
       html, body, #root { height: 100%; }
-      body { margin: 0; overflow: hidden; background: #311322; }
+      html, #root { background-color: #311322; }
+      body { margin: 0; overflow: hidden; background-color: var(--bottom-surface, #311322); }
       #root { display: flex; flex: 1; }
+      /* Let Safari extend the footer color behind its bottom toolbar on phones. */
+      @media (max-width: 440px) {
+        body::after {
+          content: "";
+          position: fixed;
+          inset: auto 0 0;
+          height: max(8px, env(safe-area-inset-bottom, 0px));
+          background-color: var(--bottom-surface, transparent);
+          pointer-events: none;
+        }
+      }
     </style>
   <link rel="icon" href="/favicon.ico"/></head>
   <body>
     <noscript>You need to enable JavaScript to run this app.</noscript>
     <div id="root"></div>
-  <script src="/_expo/static/js/web/entry-146ffe4ffdc97e81da9ee696b238da4e.js" defer></script>
+  <script src="/_expo/static/js/web/entry-2dc3c0804bdf898d7ea650cb8b8e080a.js" defer></script>
 </body>
 </html>
