@@ -20,6 +20,7 @@ class WebAppTest extends TestCase
             foreach (['privacy', 'terms', 'cookies'] as $index => $document) {
                 $response = $this->get("/$document?lang=$language")->assertOk()
                     ->assertSee('<html lang="'.$language.'">', false)
+                    ->assertSee('id="toolbar-background"', false)
                     ->assertSeeInOrder(['<header>', 'href="/login" aria-label="'.__('legal.back').'"', 'class="brand"', '<svg', 'Balkan Fantasy', '</header>'], false)
                     ->assertSee('<h1>'.$titles[$index].'</h1>', false)
                     ->assertSee('<span aria-current="page">'.__('legal.links.'.$document).'</span>', false)
@@ -49,17 +50,22 @@ class WebAppTest extends TestCase
         $this->assertStringContainsString('name="apple-mobile-web-app-status-bar-style" content="default"', $html);
         $this->assertStringContainsString('name="theme-color"', $html);
         $this->assertStringContainsString('html, body { background-color: var(--bf-top, #fff); }', $html);
-        // Both fixed edges live outside the animated router, with an exception for login.
+        // Login keeps its full-bleed header. The bottom edge is fixed on every screen.
         $this->assertMatchesRegularExpression('/<div id="root"><\/div>\s*<div id="status-background" aria-hidden="true"><\/div>\s*<div id="toolbar-background" aria-hidden="true"><\/div>/', $html);
         $this->assertStringContainsString('@media (max-width: 1024px)', $html);
-        foreach (['status' => 'top', 'toolbar' => 'bottom'] as $element => $edge) {
-            $this->assertMatchesRegularExpression('/html:not\(\[data-screen="login"\]\) #'.$element.'-background[^{]*\{[^}]*position: fixed;/', $html);
-            $this->assertMatchesRegularExpression('/#'.$element.'-background\s*\{[^}]*safe-area-inset-'.$edge.'[^}]*background-color: var\(--bf-'.$edge.', #fff\);/', $html);
-        }
+        $this->assertMatchesRegularExpression('/html:not\(\[data-screen="login"\]\) #status-background,\s*#toolbar-background\s*\{[^}]*display: block;[^}]*position: fixed;/', $html);
+        $this->assertMatchesRegularExpression('/#status-background\s*\{[^}]*safe-area-inset-top[^}]*background-color: var\(--bf-top, #fff\);/', $html);
+        $this->assertMatchesRegularExpression('/#toolbar-background\s*\{\s*bottom: 0;[^}]*safe-area-inset-bottom[^}]*background-color: var\(--bf-bottom, #fff\);/', $html);
+        $this->assertStringNotContainsString('user-scalable=no', $html);
+        $this->assertStringNotContainsString('maximum-scale=', $html);
         $this->assertSame(1, preg_match('#src="(/_expo/[^"]+\.js)"#', $html, $matches));
         $this->assertFileExists(public_path(ltrim($matches[1], '/')));
         $this->assertSame(1, preg_match('#rel="stylesheet" href="(/_expo/[^"]+\.css)"#', $html, $styles));
         $css = file_get_contents(public_path(ltrim($styles[1], '/')));
+        // The web renderer omits the type attribute for ordinary text inputs.
+        $this->assertStringContainsString('input:not([type])', $css);
+        $this->assertStringContainsString(':focus-within', $css);
+        $this->assertStringContainsString('var(--bf-accent', $css);
         $this->assertMatchesRegularExpression('/html\[data-screen="?team"?\] \.bf-screen \*\s*\{[^}]*user-select:\s*none;[^}]*-webkit-touch-callout:\s*none;/', $css);
     }
 

@@ -13,11 +13,11 @@
       html, body { background-color: var(--bf-top, #fff); }
       body { margin: 0; overflow: hidden; }
       #root { display: flex; flex: 1; }
-      /* Safari samples fixed, opaque edges outside the animated navigation stack. */
+      /* Only the login header is full bleed. Keep the toolbar painted across route changes. */
       #status-background, #toolbar-background { display: none; }
       @media (max-width: 1024px) {
         html:not([data-screen="login"]) #status-background,
-        html:not([data-screen="login"]) #toolbar-background {
+        #toolbar-background {
           display: block;
           position: fixed;
           left: 0;
@@ -31,19 +31,19 @@
           background-color: var(--bf-top, #fff);
         }
         #toolbar-background {
-          bottom: -4px;
-          height: max(12px, calc(env(safe-area-inset-bottom, 0px) + 4px));
+          bottom: 0;
+          height: max(8px, env(safe-area-inset-bottom, 0px));
           background-color: var(--bf-bottom, #fff);
         }
       }
     </style>
-  <link rel="icon" href="/favicon.ico"/><link rel="preload" href="/_expo/static/css/AppFrame-b19a3207322f5c5f7cd6642bb7b0abd4.css" as="style">
-<link rel="stylesheet" href="/_expo/static/css/AppFrame-b19a3207322f5c5f7cd6642bb7b0abd4.css"></head>
+  <link rel="icon" href="/favicon.ico"/><link rel="preload" href="/_expo/static/css/AppFrame-cfdde04cc37b4a48f0bafec2bd08c96f.css" as="style">
+<link rel="stylesheet" href="/_expo/static/css/AppFrame-cfdde04cc37b4a48f0bafec2bd08c96f.css"></head>
   <body>
     <noscript>You need to enable JavaScript to run this app.</noscript>
     <div id="root"></div>
     <div id="status-background" aria-hidden="true"></div>
     <div id="toolbar-background" aria-hidden="true"></div>
-  <script src="/_expo/static/js/web/entry-21bde737376f2963cb2db2a39142a96a.js" defer></script>
+  <script src="/_expo/static/js/web/entry-8ed2dab271124a9807381d6dfafb26b5.js" defer></script>
 </body>
 </html>

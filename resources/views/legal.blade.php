@@ -7,7 +7,10 @@
     <style>
         :root { color-scheme: light dark; --ink: #191722; --copy: #474452; --accent: #bd0d30; --line: #e6e3ea; }
         * { box-sizing: border-box; }
-        body { margin: 0; font: 1rem/1.6 system-ui, sans-serif; color: var(--ink); }
+        body { margin: 0; font: 1rem/1.6 system-ui, sans-serif; color: var(--ink); background-color: #fff; }
+        @media (max-width: 1024px) {
+            #toolbar-background { position: fixed; inset: auto 0 0; height: max(8px, env(safe-area-inset-bottom, 0px)); background-color: inherit; pointer-events: none; }
+        }
         header { background: linear-gradient(145deg,#311322,#14121f 78%); color: white; padding-top: env(safe-area-inset-top); }
         header > div, main, footer { margin: auto; padding-inline: max(1.25rem, env(safe-area-inset-left)) max(1.25rem, env(safe-area-inset-right)); max-width: 43rem; }
         header > div { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding-block: .875rem; }
@@ -30,6 +33,7 @@
     </style>
 </head>
 <body>
+<div id="toolbar-background" aria-hidden="true"></div>
 <header>
     <div>
         <a class="back" href="/login" aria-label="{{ __('legal.back') }}">
