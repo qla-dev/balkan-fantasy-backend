@@ -2,6 +2,7 @@
 
 return [
     'back' => 'Zurück zur Anmeldung',
+    'links' => ['privacy' => 'Datenschutz', 'terms' => 'Bedingungen', 'cookies' => 'Cookies'],
     'privacy' => [
         'title' => 'Datenschutzerklärung',
         'sections' => [

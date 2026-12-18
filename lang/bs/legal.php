@@ -2,6 +2,7 @@
 
 return [
     'back' => 'Nazad na prijavu',
+    'links' => ['privacy' => 'Privatnost', 'terms' => 'Uslovi korištenja', 'cookies' => 'Kolačići'],
     'privacy' => [
         'title' => 'Politika privatnosti',
         'sections' => [

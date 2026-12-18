@@ -2,6 +2,7 @@
 
 return [
     'back' => 'Back to sign in',
+    'links' => ['privacy' => 'Privacy', 'terms' => 'Terms', 'cookies' => 'Cookies'],
     'privacy' => [
         'title' => 'Privacy policy',
         'sections' => [

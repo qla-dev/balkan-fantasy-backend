@@ -20,8 +20,14 @@ class WebAppTest extends TestCase
             foreach (['privacy', 'terms', 'cookies'] as $index => $document) {
                 $response = $this->get("/$document?lang=$language")->assertOk()
                     ->assertSee('<html lang="'.$language.'">', false)
+                    ->assertSeeInOrder(['<header>', 'href="/login" aria-label="'.__('legal.back').'"', 'class="brand"', '<svg', 'Balkan Fantasy', '</header>'], false)
                     ->assertSee('<h1>'.$titles[$index].'</h1>', false)
+                    ->assertSee('<span aria-current="page">'.__('legal.links.'.$document).'</span>', false)
+                    ->assertSeeInOrder([__('legal.links.privacy'), '·', __('legal.links.terms'), '·', __('legal.links.cookies')])
                     ->assertDontSee('/_expo/');
+                foreach (array_diff(['privacy', 'terms', 'cookies'], [$document]) as $other) {
+                    $response->assertSee('href="/'.$other.'?lang='.$language.'"', false);
+                }
                 $this->assertEmpty($response->headers->getCookies());
                 if ($document === 'cookies') {
                     $response->assertSee('test_session')->assertSee('90')->assertSee('XSRF-TOKEN');
@@ -39,6 +45,8 @@ class WebAppTest extends TestCase
         }
         $html = file_get_contents(public_path('index.html'));
         $this->assertStringContainsString('<title>Balkan Fantasy</title>', $html);
+        $this->assertStringContainsString('viewport-fit=cover', $html);
+        $this->assertStringContainsString('name="apple-mobile-web-app-status-bar-style" content="black-translucent"', $html);
         $this->assertSame(1, preg_match('#src="(/_expo/[^"]+\.js)"#', $html, $matches));
         $this->assertFileExists(public_path(ltrim($matches[1], '/')));
     }
