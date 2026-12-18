@@ -14,7 +14,11 @@ class SocialLoginTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
-        config(['services.google.client_id' => 'web-client', 'services.apple.client_id' => 'ios-app']);
+        config([
+            'services.google.client_id' => 'web-client',
+            'services.apple.client_id' => 'ios-app',
+            'services.apple.web_client_id' => 'apple-service',
+        ]);
         Http::preventStrayRequests();
         $options = ['private_key_bits' => 2048, 'private_key_type' => OPENSSL_KEYTYPE_RSA];
         // Windows PHP distributions may ship openssl.cnf outside the default search path.
@@ -66,6 +70,45 @@ class SocialLoginTest extends TestCase
         $login = $this->postJson('/endpoints/auth/apple', ['id_token' => $this->token($apple + ['nonce' => $nonce])])
             ->assertOk()->assertJsonPath('account.provider', 'apple');
         $this->assertNotSame($google->json('account.id'), $login->json('account.id'));
+    }
+
+    public function test_web_apple_login_uses_the_services_id_and_the_current_session_challenge(): void
+    {
+        $session = $this->getJson('/endpoints/auth/session')->assertOk()
+            ->assertJsonPath('appleWebClientId', 'apple-service');
+        $claims = [
+            'iss' => 'https://appleid.apple.com',
+            'aud' => 'apple-service',
+            'nonce' => $session->json('nonce'),
+        ];
+        $payload = ['id_token' => $this->token($claims)];
+        $this->postJson('/endpoints/auth/apple', $payload)->assertUnauthorized();
+        $this->withHeader('Origin', 'https://balkanfantasy.com');
+        foreach ([
+            ['aud' => 'ios-app'], ['aud' => 'another-service'], ['nonce' => null],
+            ['nonce' => 'different'], ['iss' => 'https://accounts.google.com'],
+        ] as $invalid) {
+            $this->postJson('/endpoints/auth/apple', ['id_token' => $this->token($invalid + $claims)])
+                ->assertUnauthorized();
+        }
+        $this->getJson('/endpoints/auth/session')->assertJsonPath('account', null);
+        $login = $this->postJson('/endpoints/auth/apple', $payload)->assertOk()
+            ->assertJsonPath('account.provider', 'apple')->assertJsonMissingPath('id_token');
+        $this->assertNotSame($session->json('nonce'), $login->json('nonce'));
+        $this->assertSame(hash('sha256', 'apple:manager-1'), $login->json('account.id'));
+        $this->postJson('/endpoints/auth/logout')->assertOk();
+        $this->postJson('/endpoints/auth/apple', $payload)->assertUnauthorized();
+    }
+
+    public function test_apple_callback_runs_without_a_session_or_external_scripts(): void
+    {
+        $callback = $this->get('/endpoints/auth/apple/callback')->assertOk()
+            ->assertHeader('Referrer-Policy', 'no-referrer')
+            ->assertSee('balkan-apple-login')->assertDontSee('/_expo/');
+        $this->assertStringContainsString('no-store', $callback->headers->get('Cache-Control'));
+        $this->assertEmpty($callback->headers->getCookies());
+        preg_match('/<script nonce="([^"]+)">/', $callback->getContent(), $matches);
+        $this->assertStringContainsString("script-src 'nonce-".$matches[1]."'", $callback->headers->get('Content-Security-Policy'));
     }
 
     public function test_invalid_credentials_never_establish_a_session(): void

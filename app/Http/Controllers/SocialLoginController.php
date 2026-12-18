@@ -31,13 +31,17 @@ class SocialLoginController extends Controller
             'csrf' => $request->session()->token(),
             'nonce' => $this->nonce($request),
             'googleClientId' => config('services.google.client_id') ?: null,
+            'appleWebClientId' => config('services.apple.web_client_id') ?: null,
         ])->header('Cache-Control', 'private, no-store');
     }
 
     public function login(Request $request, string $provider): JsonResponse
     {
         $token = $request->validate(['id_token' => ['required', 'string', 'max:8192']])['id_token'];
-        $audience = config("services.$provider.client_id");
+        // Apple issues browser tokens to the Services ID and iOS tokens to the bundle ID.
+        $audience = $provider === 'apple' && $request->hasHeader('Origin')
+            ? config('services.apple.web_client_id')
+            : config("services.$provider.client_id");
         abort_unless(filled($audience), 503, 'Sign-in provider is not configured.');
         $config = self::PROVIDERS[$provider];
 
