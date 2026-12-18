@@ -6,7 +6,7 @@ return [
     'privacy' => [
         'title' => 'Privacy policy',
         'sections' => [
-            'Advertising' => 'When enabled, match screens in English and German use Google AdSense on the web and Google AdMob in the app. Google and its partners may process IP addresses, device identifiers and ad impressions.',
+            'Advertising' => 'When enabled, match screens in Croatian, English and German use Google AdSense on the web and Google AdMob in the app. Google and its partners may process IP addresses, device identifiers and ad impressions.',
             'Sign-in' => 'Apple or Google confirms your identity. Balkan Fantasy checks the signed token and stores your sign-in provider, a hashed profile identifier and any name in the token in your session. If the provider shares your name, we use it to fill in the manager field. You can edit it. You enter your password only with Apple or Google.',
             'Profile and squad' => 'Your manager name and preferences stay on your device. After setup, the server stores your team name, crest, chosen country, lineups and league memberships under your account identifier to calculate points and rankings. Other managers see the team name, crest, optional country flag and points in standings. Members can see their private league code. Anyone with that code can join.',
             'Live scores' => 'The app connects to a server hosted on Northflank for live scores. When you open a match, the app sends its match ID to receive statistics and events.',

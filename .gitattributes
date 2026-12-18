@@ -8,6 +8,8 @@
 /composer.phar binary
 /public/_expo/** -text -diff linguist-generated=true
 /public/assets/** -text linguist-generated=true
+/ota/assets/** binary linguist-generated=true
+/ota/releases/** -text linguist-generated=true
 
 /.github export-ignore
 CHANGELOG.md export-ignore

@@ -4,7 +4,7 @@ Laravel 12 serves the Expo Router web build and HTTP API on Leftor. Northflank r
 
 ## Match advertising
 
-The Expo source supplies the AdSense ownership tag, `ads.txt` and `app-ads.txt`. On localhost, append `?previewAds=1` to a match URL to preview the two sizes without requesting live ads. The match list and match details skip placements with too little content. The app uses Google placements on English and German screens. Use direct HTTPS image and destination URLs under `sponsor` in `native/ads.json` for the Bosnian screens.
+The Expo source supplies the AdSense ownership tag, `ads.txt` and `app-ads.txt`. On localhost, append `?previewAds=1` to a match URL to preview the two sizes without requesting live ads. The match list and match details skip placements with too little content. These screens use Croatian for the Bosnian app setting, and retain English and German for those settings. The rest of the interface keeps the manager's chosen language.
 
 * The website uses two manually placed AdSense display units, 300 × 250 and 320 × 50. Check site approval and Privacy & messaging in AdSense. Leave Auto ads off to keep ads within the configured placements.
 * The Android and iOS entries in `native/ads.json` each have an AdMob app ID and two Banner unit IDs. Rebuild both native clients after changing app IDs. Development and EAS preview builds use Google's test banners. Production builds check consent through the Google User Messaging Platform before requesting ads.
@@ -26,6 +26,17 @@ The Expo source supplies the AdSense ownership tag, `ads.txt` and `app-ads.txt`.
 | `wss://ws--bk-websocket--9rxlh7qpmd6j.code.run/endpoints/ws` | Production football relay |
 | `/up` | Laravel health check |
 | `/redeploy.php` or `/public/redeploy.php` | Opening this URL starts a deployment |
+
+## Self-hosted mobile updates
+
+Laravel serves signed [Expo Updates v1](https://docs.expo.dev/technical-specs/expo-updates-1/) manifests from `GET /endpoints/ota/manifest` and content-addressed assets from `GET /endpoints/ota/assets/{filename}`. The server has no OTA upload route. A deployment without a matching release returns HTTP 204. Each app starts with the embedded or last usable bundle while it checks for a newer release for the next launch.
+
+Build and install each mobile client once with the new configuration. The `preview` and `custom-staging` profiles use staging and test ads. The `production` profile uses a separate runtime and production ads. Development builds use Metro. Changes to native dependencies, permissions or the signing certificate require a new binary. Bump the app version or the revision in `native/ota.config.js` before any incompatible build.
+
+1. Keep a secure backup of `~/.balkan-fantasy/ota-private.pem` on the signing machine. Set `BF_OTA_PRIVATE_KEY` to use another path. Only the public certificate belongs in the repositories. Losing the signing key requires distributing new binaries with a new certificate.
+2. From the matching native checkout run `npm run ota:staging`. This exports both platforms, signs their manifests locally, and writes them under `backend/ota/releases` with shared files under `backend/ota/assets`. The default backend is the sibling directory. Override it with `BALKAN_BACKEND_DIR` if needed.
+3. Review the generated changes, commit the release and all referenced assets together in the backend repository, push, and deploy as usual. Keep existing assets available for downloads in progress. Test by opening an internal build twice with a full quit in between.
+4. To release the tested source, run `npm run ota:production` and deploy those generated files. To roll back a client that has already updated, repackage the last known good compatible source as a new release with a later timestamp. Removing a manifest only stops new downloads.
 
 ### Manager standings and private leagues
 

@@ -2,11 +2,16 @@
 
 use App\Football\FixtureDirectory;
 use App\Football\PlayerDirectory;
+use App\Http\Controllers\OtaController;
 use App\Http\Controllers\SocialLoginController;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', fn () => ['app' => 'Balkan Fantasy', 'version' => '1.0.0']);
+
+Route::get('/ota/manifest', [OtaController::class, 'manifest']);
+Route::get('/ota/assets/{filename}', [OtaController::class, 'asset'])
+    ->where('filename', '[A-Za-z0-9_-]{43}\.[a-z0-9]{2,5}');
 
 Route::match(['get', 'post'], '/auth/apple/callback', [SocialLoginController::class, 'appleCallback']);
 

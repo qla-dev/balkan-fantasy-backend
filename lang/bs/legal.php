@@ -6,7 +6,7 @@ return [
     'privacy' => [
         'title' => 'Politika privatnosti',
         'sections' => [
-            'Oglasi' => 'Na ekranima utakmica na engleskom i njemačkom jeziku koristimo Google AdSense na webu i Google AdMob u mobilnoj aplikaciji kada su oglasi omogućeni. Google i njegovi partneri mogu obrađivati IP adresu, identifikatore uređaja i podatke o prikazima oglasa.',
+            'Oglasi' => 'Ako odabereš bosanski, utakmice i njihove detalje prikazujemo na hrvatskom. Na ekranima utakmica na hrvatskom, engleskom i njemačkom koristimo Google AdSense na webu i Google AdMob u mobilnoj aplikaciji kada su oglasi omogućeni. Google i njegovi partneri mogu obrađivati IP adresu, identifikatore uređaja i podatke o prikazima oglasa.',
             'Prijava' => 'Apple ili Google potvrđuje tvoj identitet. Balkan Fantasy provjerava potpis servisa i u sesiji pamti način prijave, oznaku profila izvedenu iz identifikatora računa i ime ako je dio potpisane potvrde. Ako servis pošalje tvoje ime, njime popunjavamo polje za ime menadžera. Možeš ga promijeniti. Lozinku unosiš samo kod Applea ili Googlea.',
             'Profil i ekipa' => 'Ime menadžera i postavke čuvaju se na uređaju. Kada završiš podešavanje, server uz oznaku računa čuva naziv i grb tima, odabranu državu, sastave i članstva u ligama radi bodovanja i poretka. Drugi menadžeri na rang-listama vide naziv i grb tima, zastavu ako odabereš državu i bodove. Kod privatne lige vide njeni članovi. Svako ko dobije kod može se pridružiti.',
             'Rezultati uživo' => 'Za prikaz rezultata aplikacija se povezuje sa serverom na Northflanku. Kada otvoriš utakmicu, aplikacija šalje njen broj kako bi primala statistiku i događaje s terena.',

@@ -6,7 +6,7 @@ return [
     'privacy' => [
         'title' => 'Datenschutzerklärung',
         'sections' => [
-            'Werbung' => 'Wenn Werbung aktiviert ist, verwenden die Spielseiten auf Englisch und Deutsch Google AdSense im Web und Google AdMob in der App. Google und seine Partner können IP-Adressen, Gerätekennungen und Anzeigenaufrufe verarbeiten.',
+            'Werbung' => 'Wenn Werbung aktiviert ist, verwenden die Spielseiten auf Kroatisch, Englisch und Deutsch Google AdSense im Web und Google AdMob in der App. Google und seine Partner können IP-Adressen, Gerätekennungen und Anzeigenaufrufe verarbeiten.',
             'Anmeldung' => 'Apple oder Google bestätigt deine Identität. Balkan Fantasy prüft den signierten Nachweis und speichert den Anbieter, eine pseudonymisierte Profilkennung und den gegebenenfalls im Nachweis enthaltenen Namen in deiner Sitzung. Wenn der Anbieter deinen Namen übermittelt, tragen wir ihn als Managernamen ein. Du kannst ihn ändern. Dein Passwort gibst du nur bei Apple oder Google ein.',
             'Profil und Team' => 'Dein Managername und deine Einstellungen bleiben auf dem Gerät. Nach der Einrichtung speichert der Server Teamname, Wappen, gewähltes Land, Aufstellungen und Ligamitgliedschaften unter deiner Kontokennung, um Punkte und Platzierungen zu berechnen. Andere Manager sehen den Teamnamen, das Wappen, die optionale Landesflagge und die Punkte. Mitglieder sehen den Code ihrer privaten Liga. Jeder mit dem Code kann beitreten.',
             'Live-Ergebnisse' => 'Für Live-Ergebnisse verbindet sich die App mit einem Server bei Northflank. Wenn du ein Spiel öffnest, sendet die App die Spielkennung, um Statistiken und Spielereignisse zu erhalten.',
