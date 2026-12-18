@@ -12,6 +12,9 @@ Route::get('/{document}', function (Request $request, string $document) {
     return view('legal', ['document' => $document]);
 })->whereIn('document', ['privacy', 'terms', 'cookies'])->withoutMiddleware('web');
 
+Route::post('/endpoints/auth/delete-profile', [FantasyController::class, 'deleteProfile'])
+    ->middleware('throttle:6,1,delete-profile')->block(15, 15);
+
 Route::prefix('endpoints/auth')->controller(SocialLoginController::class)->group(function () {
     Route::get('/session', 'session');
     Route::post('/logout', 'logout');
@@ -19,9 +22,11 @@ Route::prefix('endpoints/auth')->controller(SocialLoginController::class)->group
 });
 
 Route::prefix('endpoints/fantasy')->controller(FantasyController::class)->group(function () {
-    Route::post('/sync', 'sync')->middleware('throttle:60,1');
+    Route::post('/sync', 'sync')->middleware('throttle:60,1')->block(15, 15);
     Route::get('/overview', 'overview');
-    Route::get('/standings/{scope}', 'standings')->where('scope', 'world|country|[0-9]+');
+    Route::get('/country', 'country');
+    Route::get('/managers/{id}', 'profile')->whereNumber('id');
+    Route::get('/standings/{scope}', 'standings')->where('scope', 'world|country|BiH|Croatia|Serbia|Slovenia|Montenegro|[0-9]+');
     Route::post('/leagues', 'create')->middleware('throttle:12,1');
     Route::post('/leagues/join', 'join')->middleware('throttle:20,1');
 });

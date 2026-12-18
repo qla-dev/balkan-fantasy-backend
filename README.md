@@ -2,11 +2,20 @@
 
 Laravel 12 serves the Expo Router web build and HTTP API on Leftor. Northflank runs the live football WebSocket. The release in `public/` comes from the separate [native project](https://github.com/qla-dev/balkan-fantasy). The web server needs PHP 8.2+ and the extensions in `composer.lock`. The repository includes Composer and the prebuilt Expo release.
 
+## Match advertising
+
+The Expo source supplies the AdSense ownership tag and `ads.txt`. On localhost, append `?previewAds=1` to a match URL to preview the two sizes without requesting live ads. The match list and match details skip placements with too little content. The app uses Google placements on English and German screens. Use direct HTTPS image and destination URLs under `sponsor` in `native/ads.json` for the Bosnian screens.
+
+* On the web, check that `balkanfantasy.com` is approved in AdSense. Set up Privacy & messaging. With both web slots empty the production site loads Google's Auto ads script on supported match screens. Enable Auto ads in AdSense and exclude non-match routes. For controlled placement use the numeric display slots for 300 × 250 and 320 × 50 instead, and turn off Auto ads.
+* For each native platform supply the AdMob app ID and both Banner unit IDs in `native/ads.json`. Configure AdMob Privacy & messaging, link the developer website and verify the app-ads.txt entry with the actual AdMob publisher. Rebuild the native clients after changing app IDs. Development builds use Google's test banners. Release builds omit missing units.
+* The optional desktop utility `scripts/ads-setup.py` uses Python with Tk and `google-auth-oauthlib`. It opens the OAuth client file chooser, asks Google for management access and attempts to create only missing Balkan Fantasy resources for the configured publisher. Google restricts the creation methods to approved projects. The utility prints public IDs for the configuration. Keep the downloaded OAuth file outside both repositories.
+
 | URL | Purpose |
 | --- | --- |
 | `/`, `/login`, `/setup`, `/matches`, `/match/123` | Expo Router screens and direct links |
 | `/endpoints/auth/session` | Current manager, sign-in challenge and public Google web client ID |
 | `/endpoints/auth/google`, `/endpoints/auth/apple`, `/endpoints/auth/logout` | Session actions via POST with a CSRF token |
+| `/endpoints/auth/delete-profile` | POST with a CSRF token and `{"confirmed": true}` deletes the signed-in fantasy profile and ends the session |
 | `/endpoints/auth/apple/callback` | HTTPS return page for the Apple web sign-in popup |
 | `/endpoints/fantasy/sync`, `/endpoints/fantasy/overview` | Save the signed-in manager's team for scoring and read their placements |
 | `/endpoints/fantasy/leagues`, `/endpoints/fantasy/leagues/join` | Create a private league or join one by code |
@@ -21,9 +30,17 @@ Laravel 12 serves the Expo Router web build and HTTP API on Leftor. Northflank r
 
 The league tables use the default database in production. The migration creates InnoDB tables for managers, lineups, leagues and memberships. The usual Laravel session and CSRF token apply to all writes.
 
-For local development with a remote default database, set `FANTASY_DB_CONNECTION=league_local` in the local `.env`, create an empty `database/leagues.sqlite` if absent, and run `php artisan migrate --database=league_local --path=database/migrations/2026_12_18_000001_create_fantasy_leagues.php --path=database/migrations/2026_12_18_000002_add_crest_to_fantasy_managers.php`. This override only applies with `APP_ENV=local`.
+For local development with a remote default database, set `FANTASY_DB_CONNECTION=league_local` in the local `.env`, create an empty `database/leagues.sqlite` if absent, and run the following command in the backend directory. This override only applies with `APP_ENV=local`.
+
+```sh
+php artisan migrate --database=league_local --path=database/migrations/2026_12_18_000001_create_fantasy_leagues.php --path=database/migrations/2026_12_18_000002_add_crest_to_fantasy_managers.php --path=database/migrations/2026_12_18_000003_add_private_league_rules.php
+```
 
 The first eligible lineup is the most recent one submitted before the round's first kickoff. Points use completed fixtures and player statistics in the Laravel server's local football directory. Keep that directory current on the API host when the WebSocket relay runs on another machine. Without finished lineups for numbered rounds, managers appear without a rank. Totals use minutes, goals, assists, clean sheets, goals conceded, saves, captaincy and bench boost.
+
+Private league creation accepts `name` and an optional `mode`. Existing leagues and requests without a mode use `classic`, which ranks managers by season totals. The `fantacalcio` option compares those same lineups one gameweek at a time. Joining by code inherits the league's mode. World, national and public profile totals always use fantasy points.
+
+Fantacalcio schedules use a round robin. Members who join before kickoff enter that gameweek. A change in membership restarts the rotation at the next eligible deadline and preserves earlier pairings. An odd number of teams gives one team a rotating bye worth zero points. A missing lineup scores zero. Live scores are provisional. Once all playable fixtures finish and scoring data is available, a win earns 3 league points, a draw 1 each and a loss 0. Equal league points share a rank. Private standings return the schedule alongside `points` (league points), `fantasyPoints` (season total), wins, draws and losses.
 
 ## First installation
 
@@ -47,6 +64,8 @@ Laravel validates Google and Apple ID tokens against the provider's signing keys
 - Rebuild the native app after changing providers or schemes. Native development builds can use `EXPO_PUBLIC_API_URL` to reach a Laravel server from a physical device. In local web development run Laravel on port 8000 alongside Expo on port 8081.
 
 Signed-out visitors can open public scores and player details. On first sign-in, any existing local team belongs to the first manager to sign in on that device. Each manager's profile and squad stay in separate local storage on the device. Signing out preserves them. Restarting setup clears the active manager's team and preferences and opens the first question.
+
+Deleting a profile in Settings removes its saved squad on this device, the server profile, lineup history and memberships. Each shared league passes to its longest-standing remaining member, with the lowest manager ID breaking ties. A league with no other members is deleted. The app stores the profile ID returned by sync. Subsequent sync requests include that ID so a stale copy cannot recreate a deleted profile or replace its successor.
 
 ## Optional same-host WebSocket proxy
 

@@ -29,6 +29,12 @@ The Team and Matches screens use the same fixture directory. The 2026/27 fantasy
 
 Starting with the 23 January 2027 restart, Kolo 1 is the first Saturday–Friday week with fixtures in BiH, Croatia, Serbia and Slovenia. Montenegro's schedule can arrive later. Its games join the calendar by kickoff date as soon as they are in the fixture directory. Earlier games are grouped under 1. polusezona on Matches only. Kickoffs use Europe/Sarajevo local dates. Empty weeks are skipped, and two fixtures for one club in the same week count in the same kolo. A missing league schedule is distinct from a confirmed blank. The calculation lives in `native/services/gameweeks.ts`.
 
+## Local gameweek reminders
+
+The Expo Android and iOS apps ask for notification permission after team setup when the calendar has upcoming reminders. The device schedules a lineup reminder 24 hours before each opening kickoff and a points reminder 135 minutes after the last playable kickoff. The latter is an estimate for a closed app. If the running app learns that all games have finished sooner, it replaces the pending reminder with an immediate one. Reopening the app refreshes the schedule. A logout or setup reset removes the app's gameweek reminders.
+
+Both reminders open the selected gameweek on Team. The signed-in manager's existing fantasy overview includes their own scores in `roundPoints`. The phone handles all scheduling. No notification tokens or schedules are sent to Laravel. A native build that includes `expo-notifications` is required. The web app does not request notification permission.
+
 ## Player directory
 
 For pricing, the relay tracks the latest 30 completed matches per competition. Older matches remain available to open without changing the active pool. The relay fills missing completed lineups over the same WebSocket, with six concurrent match subscriptions at most for the initial import. It caches the normalized results in `storage/app/private/football/lineups` and sends a `players` frame to the app. Confirmed live lineups update the directory. A cold start can take several minutes. Refreshing the fixture directory and restarting the relay brings in new completed matches.

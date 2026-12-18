@@ -11,7 +11,7 @@ final class FantasyResults
     // Same Saturday-to-Friday weeks and spring restart as services/gameweeks.ts.
     public function rounds(): array
     {
-        return Cache::remember('fantasy:gameweeks:2026-27:v1', 120, function () {
+        return Cache::remember('fantasy:gameweeks:2026-27:v2', 120, function () {
             $weeks = [];
             foreach (FixtureDirectory::load() as $game) {
                 if (in_array($game['status'], ['postponed', 'canceled', 'cancelled', 'abandoned'], true)) {
@@ -32,12 +32,18 @@ final class FantasyResults
                 }
                 $started = true;
                 $deadline = min(array_column($games, 'kickoff'));
+                $number = count($rounds) + 1;
                 if ($deadline > now()->timestamp) {
-                    break;
+                    $rounds[$number] = ['deadline' => $deadline, 'status' => 'scheduled', 'points' => []];
+
+                    continue;
                 }
                 $points = [];
+                $finished = true;
                 foreach ($games as $game) {
                     if ($game['status'] !== 'finished') {
+                        $finished = false;
+
                         continue;
                     }
                     $lineups = Storage::disk('local')->json("football/lineups/{$game['id']}.json");
@@ -57,7 +63,8 @@ final class FantasyResults
                         }
                     }
                 }
-                $rounds[] = compact('deadline', 'points');
+                $status = $finished ? ($points ? 'finished' : 'pending') : 'live';
+                $rounds[$number] = compact('deadline', 'points', 'status');
             }
 
             return $rounds;
@@ -96,12 +103,15 @@ final class FantasyResults
         foreach ($history as $manager => $submissions) {
             $index = 0;
             $lineup = null;
-            foreach ($rounds as $round) {
+            foreach ($rounds as $number => $round) {
+                if (! $round['points']) {
+                    continue;
+                }
                 while (isset($submissions[$index]) && $submissions[$index]->submitted_at < $round['deadline']) {
                     $lineup = json_decode($submissions[$index++]->squad, true, flags: JSON_THROW_ON_ERROR);
                 }
                 $points = $round['points'];
-                if (! $points || ! $lineup) {
+                if (! $lineup) {
                     continue;
                 }
                 $captain = isset($points[$lineup['captain']]) ? $lineup['captain'] : $lineup['vice'];
@@ -111,7 +121,7 @@ final class FantasyResults
                     $multiplier = $id !== $captain ? 1 : ($lineup['chip'] === 'TRIPLE_CAPTAIN' ? 3 : 2);
                     $score += ($points[$id] ?? 0) * $multiplier;
                 }
-                $totals[$manager][] = max(0, $score);
+                $totals[$manager][$number] = max(0, $score);
             }
         }
 

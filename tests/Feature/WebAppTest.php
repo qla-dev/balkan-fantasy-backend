@@ -66,6 +66,7 @@ class WebAppTest extends TestCase
         $this->assertStringContainsString('input:not([type])', $css);
         $this->assertStringContainsString(':focus-within', $css);
         $this->assertStringContainsString('var(--bf-accent', $css);
+        $this->assertDoesNotMatchRegularExpression('/(?:^|})(?![^{}]*:focus)[^{}]*input[^{}]*\{[^}]*border-color:[^;}]*--bf-accent/', $css);
         $this->assertMatchesRegularExpression('/html\[data-screen="?team"?\] \.bf-screen \*\s*\{[^}]*user-select:\s*none;[^}]*-webkit-touch-callout:\s*none;/', $css);
     }
 
