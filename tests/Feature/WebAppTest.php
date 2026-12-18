@@ -53,6 +53,8 @@ class WebAppTest extends TestCase
         $this->assertMatchesRegularExpression('/#toolbar-background:not\(\[hidden\]\)\s*\{[^}]*position: fixed;[^}]*background-color: #fff;/', $html);
         $this->assertSame(1, preg_match('#src="(/_expo/[^"]+\.js)"#', $html, $matches));
         $this->assertFileExists(public_path(ltrim($matches[1], '/')));
+        $this->assertSame(1, preg_match('#rel="stylesheet" href="(/_expo/[^"]+\.css)"#', $html, $styles));
+        $this->assertFileExists(public_path(ltrim($styles[1], '/')));
     }
 
     public function test_backend_and_missing_assets_do_not_serve_expo_html(): void
