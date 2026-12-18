@@ -11,22 +11,28 @@
       html, body, #root { height: 100%; }
       body { margin: 0; overflow: hidden; background: #311322; }
       #root { display: flex; flex: 1; }
-      /* Keep the footer color off the page canvas that Safari uses at the top. */
+      /* Safari looks for a fixed element at the bottom edge. Keep it outside the router. */
+      #toolbar-background { display: none; }
       @media (max-width: 440px) {
-        body::after {
-          content: "";
+        #toolbar-background:not([hidden]) {
+          display: block;
           position: fixed;
-          inset: auto 0 0;
-          height: max(8px, env(safe-area-inset-bottom, 0px));
-          background-color: var(--bottom-surface, transparent);
+          inset: auto 0 -4px;
+          height: max(16px, calc(env(safe-area-inset-bottom, 0px) + 4px));
+          background-color: #fff;
+          z-index: 5;
           pointer-events: none;
         }
+      }
+      @media (prefers-color-scheme: dark) {
+        #toolbar-background:not([hidden]) { background-color: #1a1b23; }
       }
     </style>
   <link rel="icon" href="/favicon.ico"/></head>
   <body>
     <noscript>You need to enable JavaScript to run this app.</noscript>
     <div id="root"></div>
-  <script src="/_expo/static/js/web/entry-2dc3c0804bdf898d7ea650cb8b8e080a.js" defer></script>
+    <div id="toolbar-background" aria-hidden="true"></div>
+  <script src="/_expo/static/js/web/entry-2edddddef7714a6fe6734e00214eb949.js" defer></script>
 </body>
 </html>
