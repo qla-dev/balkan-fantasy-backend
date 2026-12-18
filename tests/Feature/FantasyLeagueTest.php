@@ -4,6 +4,8 @@ namespace Tests\Feature;
 
 use Carbon\CarbonImmutable;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
 
@@ -21,6 +23,44 @@ class FantasyLeagueTest extends TestCase
         $players = array_map(fn ($i) => "sp-$i", range($first, $first + 14));
 
         return ['players' => $players, 'captain' => $players[0], 'vice' => $players[1], 'chip' => 'NONE'];
+    }
+
+    public function test_club_limit_includes_substitutes_and_preserves_existing_teams(): void
+    {
+        $endpoint = '/endpoints/fantasy/sync';
+        $squad = $this->lineup(1);
+        $roster = array_combine($squad['players'], $squad['players']);
+        $roster['sp-1'] = $roster['sp-2'] = $roster['sp-15'] = $roster['sp-16'] = 'Serbia/One';
+        $roster['sp-17'] = 'BiH/Two';
+        $roster['sp-18'] = 'Croatia/Three';
+        config(['football.roster_url' => 'wss://relay.test/endpoints/ws']);
+        Cache::put('fantasy:last-player-clubs:v1', $roster);
+        Cache::put('fantasy:refresh-player-clubs:v1', true);
+        $send = fn ($entry) => $this->postJson($endpoint, ['team' => 'Stars', 'squad' => $entry]);
+        $this->login('test-club-limit');
+        $send($squad)->assertUnprocessable();
+        $this->assertDatabaseCount('fantasy_entries', 0);
+
+        $id = $this->postJson($endpoint, ['team' => 'Stars'])->assertOk()->json('profileId');
+        DB::table('fantasy_entries')->insert(['manager_id' => $id, 'submitted_at' => now()->timestamp,
+            'squad' => json_encode($squad, JSON_THROW_ON_ERROR)]);
+        $send($squad)->assertOk();
+        $squad['captain'] = 'sp-3';
+        $send($squad)->assertOk();
+        // Keep the original trio while replacing an unrelated, now retired player.
+        unset($roster['sp-14']);
+        Cache::put('fantasy:last-player-clubs:v1', $roster);
+        $squad['players'][13] = 'sp-18';
+        $send($squad)->assertOk();
+        $squad['players'][14] = 'sp-16';
+        $send($squad)->assertUnprocessable();
+        $squad['players'][14] = 'sp-17';
+        $send($squad)->assertOk();
+        $squad['players'][14] = 'sp-15';
+        $send($squad)->assertUnprocessable();
+        $squad['players'][14] = 'sp-999';
+        $send($squad)->assertUnprocessable()->assertJsonPath('message', 'Incoming player missing from roster.');
+        $this->assertDatabaseCount('fantasy_entries', 4);
     }
 
     public function test_deletion_requires_confirmation_and_only_removes_the_authenticated_profile(): void

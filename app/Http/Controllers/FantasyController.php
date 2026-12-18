@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Football\FantasyDuels;
 use App\Football\FantasyResults;
+use App\Football\SquadClubs;
 use Illuminate\Database\Connection;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Http\JsonResponse;
@@ -98,8 +99,9 @@ class FantasyController extends Controller
             abort_unless(in_array($squad['captain'], $starters, true) && in_array($squad['vice'], $starters, true), 422);
         }
 
+        $clubs = $squad ? SquadClubs::directory() : [];
         $boundId = $request->session()->get('manager.profileId');
-        $id = $this->db->transaction(function () use ($account, $data, $squad, $boundId) {
+        $id = $this->db->transaction(function () use ($account, $data, $squad, $boundId, $clubs) {
             // A background sync from a second device must not recreate a deleted team.
             $manager = $this->db->table('fantasy_managers')->where('account', $account);
             if ($boundId !== null || isset($data['profileId'])) {
@@ -126,7 +128,9 @@ class FantasyController extends Controller
                 return $id;
             }
             $latest = $this->db->table('fantasy_entries')->where('manager_id', $id)->latest('id')->value('squad');
-            if (! $latest || json_decode($latest, true) != $squad) {
+            $previous = $latest ? json_decode($latest, true, flags: JSON_THROW_ON_ERROR) : null;
+            if ($previous != $squad) {
+                SquadClubs::validate($squad['players'], $previous['players'] ?? [], $clubs);
                 $this->db->table('fantasy_entries')->insert([
                     'manager_id' => $id, 'submitted_at' => now()->timestamp,
                     'squad' => json_encode($squad, JSON_THROW_ON_ERROR),

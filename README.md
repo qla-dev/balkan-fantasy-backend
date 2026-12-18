@@ -42,6 +42,10 @@ Build and install each mobile client once with the new configuration. The `previ
 
 The league tables use the default database in production. The migration creates InnoDB tables for managers, lineups, leagues and memberships. The usual Laravel session and CSRF token apply to all writes.
 
+The two-player club limit covers all 15 squad slots. Existing selections stay valid. When an incoming player would put their club over the limit, the server rejects the change. The last saved squad is the reference for each transfer.
+
+The API refreshes player affiliations from `FOOTBALL_ROSTER_URL` after a squad sync, at most once every five minutes. The production default is the football relay above. The cache retains previous affiliations for players missing from recent fixtures. On a cold start, `resources/player-clubs.json` supplies the initial player IDs and clubs. Installations without a relay URL use local fixture lineups.
+
 For local development with a remote default database, set `FANTASY_DB_CONNECTION=league_local` in the local `.env`, create an empty `database/leagues.sqlite` if absent, and run the following command in the backend directory. This override only applies with `APP_ENV=local`.
 
 ```sh
