@@ -47,6 +47,9 @@ class WebAppTest extends TestCase
         $this->assertStringContainsString('<title>Balkan Fantasy</title>', $html);
         $this->assertStringContainsString('viewport-fit=cover', $html);
         $this->assertStringContainsString('name="apple-mobile-web-app-status-bar-style" content="black-translucent"', $html);
+        // Safari can use the page canvas for the top inset even with a bottom toolbar.
+        $this->assertDoesNotMatchRegularExpression('/(?:html|body|#root)\s*\{[^}]*var\(--bottom-surface\b/', $html);
+        $this->assertMatchesRegularExpression('/body::after\s*\{[^}]*var\(--bottom-surface\b/', $html);
         $this->assertSame(1, preg_match('#src="(/_expo/[^"]+\.js)"#', $html, $matches));
         $this->assertFileExists(public_path(ltrim($matches[1], '/')));
     }

@@ -9,10 +9,9 @@
     <title>Balkan Fantasy</title>
     <style id="expo-reset">
       html, body, #root { height: 100%; }
-      html, #root { background-color: #311322; }
-      body { margin: 0; overflow: hidden; background-color: var(--bottom-surface, #311322); }
+      body { margin: 0; overflow: hidden; background: #311322; }
       #root { display: flex; flex: 1; }
-      /* Let Safari extend the footer color behind its bottom toolbar on phones. */
+      /* Keep the footer color off the page canvas that Safari uses at the top. */
       @media (max-width: 440px) {
         body::after {
           content: "";
