@@ -4,7 +4,8 @@
 <title>Balkan Fantasy</title>
 <p>Return to Balkan Fantasy to finish signing in.</p>
 <script nonce="{{ $nonce }}">
-    const response = new URLSearchParams(location.hash.slice(1));
+    const posted = {{ Illuminate\Support\Js::from($posted) }};
+    const response = new URLSearchParams(posted ?? location.hash.slice(1));
     history.replaceState(null, '', location.pathname);
     const state = response.get('state') || '';
     const target = state.split('|')[1];
@@ -15,6 +16,7 @@
             type: 'balkan-apple-login',
             state,
             token: response.get('id_token'),
+            name: response.get('name'),
             error: response.get('error'),
         }, target);
     }

@@ -17,6 +17,7 @@ return [
     */
 
     'default' => env('DB_CONNECTION', 'sqlite'),
+    'fantasy' => env('APP_ENV') === 'local' ? env('FANTASY_DB_CONNECTION') : null,
 
     /*
     |--------------------------------------------------------------------------
@@ -30,6 +31,13 @@ return [
     */
 
     'connections' => [
+
+        'league_local' => [
+            'driver' => 'sqlite',
+            'database' => database_path('leagues.sqlite'),
+            'foreign_key_constraints' => true,
+            'busy_timeout' => 5000,
+        ],
 
         'sqlite' => [
             'driver' => 'sqlite',

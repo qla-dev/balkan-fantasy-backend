@@ -5,35 +5,45 @@
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
-    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <meta name="theme-color" content="#ffffff" />
     <title>Balkan Fantasy</title>
     <style id="expo-reset">
       html, body, #root { height: 100%; }
-      body { margin: 0; overflow: hidden; background: #311322; }
+      html, body { background-color: var(--bf-top, #fff); }
+      body { margin: 0; overflow: hidden; }
       #root { display: flex; flex: 1; }
-      /* Safari looks for a fixed element at the bottom edge. Keep it outside the router. */
-      #toolbar-background { display: none; }
-      @media (max-width: 440px) {
-        #toolbar-background:not([hidden]) {
+      /* Safari samples fixed, opaque edges outside the animated navigation stack. */
+      #status-background, #toolbar-background { display: none; }
+      @media (max-width: 1024px) {
+        html:not([data-screen="login"]) #status-background,
+        html:not([data-screen="login"]) #toolbar-background {
           display: block;
           position: fixed;
-          inset: auto 0 -4px;
-          height: max(16px, calc(env(safe-area-inset-bottom, 0px) + 4px));
-          background-color: #fff;
+          left: 0;
+          right: 0;
           z-index: 5;
           pointer-events: none;
         }
-      }
-      @media (prefers-color-scheme: dark) {
-        #toolbar-background:not([hidden]) { background-color: #1a1b23; }
+        #status-background {
+          top: -4px;
+          height: max(12px, calc(env(safe-area-inset-top, 0px) + 4px));
+          background-color: var(--bf-top, #fff);
+        }
+        #toolbar-background {
+          bottom: -4px;
+          height: max(12px, calc(env(safe-area-inset-bottom, 0px) + 4px));
+          background-color: var(--bf-bottom, #fff);
+        }
       }
     </style>
-  <link rel="icon" href="/favicon.ico"/><link rel="preload" href="/_expo/static/css/AppFrame-8605b9725e0c91327f3ac04d1f105d5a.css" as="style">
-<link rel="stylesheet" href="/_expo/static/css/AppFrame-8605b9725e0c91327f3ac04d1f105d5a.css"></head>
+  <link rel="icon" href="/favicon.ico"/><link rel="preload" href="/_expo/static/css/AppFrame-b19a3207322f5c5f7cd6642bb7b0abd4.css" as="style">
+<link rel="stylesheet" href="/_expo/static/css/AppFrame-b19a3207322f5c5f7cd6642bb7b0abd4.css"></head>
   <body>
     <noscript>You need to enable JavaScript to run this app.</noscript>
     <div id="root"></div>
+    <div id="status-background" aria-hidden="true"></div>
     <div id="toolbar-background" aria-hidden="true"></div>
-  <script src="/_expo/static/js/web/entry-4e8e8f307243dc41a40dd1513ef87d51.js" defer></script>
+  <script src="/_expo/static/js/web/entry-21bde737376f2963cb2db2a39142a96a.js" defer></script>
 </body>
 </html>

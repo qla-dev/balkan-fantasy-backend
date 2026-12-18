@@ -51,14 +51,26 @@ class SocialLoginTest extends TestCase
         $this->withHeader('Origin', 'http://localhost:8081');
         $initial = $this->getJson('/endpoints/auth/session')->assertOk()
             ->assertJsonPath('account', null)->assertJsonPath('googleClientId', 'web-client');
-        $payload = ['id_token' => $this->token(['nonce' => $initial->json('nonce')])];
+        $payload = ['id_token' => $this->token(['nonce' => $initial->json('nonce'), 'name' => '  Amra Hodžić '])];
         $login = $this->postJson('/endpoints/auth/google', $payload)->assertOk()
-            ->assertJsonPath('account.provider', 'google')->assertJsonMissingPath('id_token');
+            ->assertJsonPath('account.provider', 'google')->assertJsonPath('account.name', 'Amra Hodžić')
+            ->assertJsonMissingPath('id_token');
         $this->assertNotSame($initial->json('csrf'), $login->json('csrf'));
-        $this->getJson('/endpoints/auth/session')->assertJsonPath('account.id', $login->json('account.id'));
+        $this->getJson('/endpoints/auth/session')->assertJsonPath('account.id', $login->json('account.id'))
+            ->assertJsonPath('account.name', 'Amra Hodžić');
         $this->postJson('/endpoints/auth/logout')->assertOk()->assertJsonPath('account', null);
         $this->postJson('/endpoints/auth/google', $payload)->assertUnauthorized();
         $this->getJson('/endpoints/auth/session')->assertJsonPath('account', null);
+    }
+
+    public function test_display_name_uses_signed_profile_fields_and_never_falls_back_to_email(): void
+    {
+        $this->postJson('/endpoints/auth/google', [
+            'id_token' => $this->token(['given_name' => ' Ana ', 'family_name' => ' Marić ']),
+        ])->assertOk()->assertJsonPath('account.name', 'Ana Marić');
+        $this->postJson('/endpoints/auth/google', [
+            'id_token' => $this->token(['email' => 'private@example.com']), 'name' => 'unverified',
+        ])->assertOk()->assertJsonPath('account.name', null)->assertDontSee('private@example.com');
     }
 
     public function test_native_providers_are_distinct_and_apple_requires_the_nonce(): void
@@ -109,6 +121,23 @@ class SocialLoginTest extends TestCase
         $this->assertEmpty($callback->headers->getCookies());
         preg_match('/<script nonce="([^"]+)">/', $callback->getContent(), $matches);
         $this->assertStringContainsString("script-src 'nonce-".$matches[1]."'", $callback->headers->get('Content-Security-Policy'));
+    }
+
+    public function test_apple_form_callback_forwards_only_the_login_and_escaped_name(): void
+    {
+        $result = $this->post('/endpoints/auth/apple/callback', [
+            'state' => 'challenge|https://balkanfantasy.com', 'id_token' => 'fake-test-token',
+            'code' => 'private-test-code',
+            'user' => json_encode([
+                'name' => ['firstName' => 'Ana', 'lastName' => 'Test</script><script>'],
+                'email' => 'private@example.com',
+            ]),
+        ])->assertOk()->assertSee('Ana Test')->assertSee('fake-test-token')
+            ->assertDontSee('private@example.com')->assertDontSee('private-test-code')
+            ->assertDontSee('</script><script>', false);
+        $this->assertEmpty($result->headers->getCookies());
+        $this->post('/endpoints/auth/apple/callback', ['state' => 'test', 'id_token' => 'repeat-token'])
+            ->assertOk()->assertSee('repeat-token')->assertDontSee('Ana Test');
     }
 
     public function test_invalid_credentials_never_establish_a_session(): void

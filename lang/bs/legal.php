@@ -6,8 +6,8 @@ return [
     'privacy' => [
         'title' => 'Politika privatnosti',
         'sections' => [
-            'Prijava' => 'Kad odabereš Apple ili Google, taj servis potvrđuje tvoj identitet. Balkan Fantasy provjerava potpis servisa i u sesiji pamti način prijave i oznaku profila izvedenu iz identifikatora računa. Lozinku unosiš samo kod Applea ili Googlea.',
-            'Profil i ekipa' => 'Ime menadžera, naziv ekipe, sastav i postavke ostaju u aplikaciji ili pregledniku na ovom uređaju. Odjava prekida sesiju, ali zadržava ove podatke. Na drugom uređaju neće se automatski pojaviti.',
+            'Prijava' => 'Apple ili Google potvrđuje tvoj identitet. Balkan Fantasy provjerava potpis servisa i u sesiji pamti način prijave, oznaku profila izvedenu iz identifikatora računa i ime ako je dio potpisane potvrde. Ako servis pošalje tvoje ime, njime popunjavamo polje za ime menadžera. Možeš ga promijeniti. Lozinku unosiš samo kod Applea ili Googlea.',
+            'Profil i ekipa' => 'Ime menadžera i postavke čuvaju se na uređaju. Kada završiš podešavanje, server uz oznaku računa čuva naziv i grb tima, odabranu državu, sastave i članstva u ligama radi bodovanja i poretka. Drugi menadžeri na rang-listama vide naziv i grb tima, zastavu ako odabereš državu i bodove. Kod privatne lige vide njeni članovi. Svako ko dobije kod može se pridružiti.',
             'Rezultati uživo' => 'Za prikaz rezultata aplikacija se povezuje sa serverom na Northflanku. Kada otvoriš utakmicu, aplikacija šalje njen broj kako bi primala statistiku i događaje s terena.',
             'Tvoje postavke' => 'U postavkama možeš promijeniti profil ili ponovo pokrenuti podešavanje ekipe. Brisanjem podataka aplikacije ili stranice na uređaju uklanjaš i lokalne podatke o ekipama.',
         ],
@@ -26,7 +26,7 @@ return [
         'sections' => [
             'Prijava i sigurnost' => 'Kolačić :session povezuje preglednik s tvojom sesijom. XSRF-TOKEN služi za zaštitu od zahtjeva koje druge stranice mogu pokušati poslati u tvoje ime. Oba kolačića ističu nakon :minutes minuta neaktivnosti.',
             'Prijava putem drugih servisa' => 'Kad otvoriš prozor za prijavu, Apple ili Google mogu koristiti vlastite kolačiće na svojoj stranici.',
-            'Upravljanje podacima' => 'U postavkama preglednika možeš obrisati ili blokirati kolačiće. Bez njih prijava možda neće raditi. Sastav ekipe se čuva odvojeno u lokalnoj memoriji preglednika. Brisanje svih podataka stranice uklanja i sastav.',
+            'Upravljanje podacima' => 'U postavkama preglednika možeš obrisati ili blokirati kolačiće. Bez njih prijava možda neće raditi. Sastav ekipe se čuva odvojeno u lokalnoj memoriji preglednika. Brisanje svih podataka stranice uklanja lokalnu kopiju sastava. Članstva u ligama i ranije prijavljeni sastavi ostaju na serveru.',
         ],
     ],
 ];

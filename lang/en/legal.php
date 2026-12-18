@@ -6,8 +6,8 @@ return [
     'privacy' => [
         'title' => 'Privacy policy',
         'sections' => [
-            'Sign-in' => 'Apple or Google confirms your identity when you sign in. Balkan Fantasy checks the signed token and stores your sign-in provider and a hashed profile identifier in your session. You enter your password only with Apple or Google.',
-            'Profile and squad' => 'Your manager name, team name, squad and preferences stay in the app or browser on this device. Signing out ends your session and keeps these details. They do not automatically appear on a different device.',
+            'Sign-in' => 'Apple or Google confirms your identity. Balkan Fantasy checks the signed token and stores your sign-in provider, a hashed profile identifier and any name in the token in your session. If the provider shares your name, we use it to fill in the manager field. You can edit it. You enter your password only with Apple or Google.',
+            'Profile and squad' => 'Your manager name and preferences stay on your device. After setup, the server stores your team name, crest, chosen country, lineups and league memberships under your account identifier to calculate points and rankings. Other managers see the team name, crest, optional country flag and points in standings. Members can see their private league code. Anyone with that code can join.',
             'Live scores' => 'The app connects to a server hosted on Northflank for live scores. When you open a match, the app sends its match ID to receive statistics and events.',
             'Your choices' => 'You can edit your profile or restart team setup in Settings. Clearing the app or site data on your device also removes locally saved teams.',
         ],
@@ -26,7 +26,7 @@ return [
         'sections' => [
             'Sign-in and security' => 'The :session cookie connects your browser to your session. XSRF-TOKEN helps protect against requests other sites might try to send on your behalf. Both cookies expire after :minutes minutes of inactivity.',
             'Signing in with other services' => 'When you open the sign-in window, Apple or Google may use their own cookies on their sites.',
-            'Managing your data' => 'You can delete or block cookies in your browser settings. Sign-in may stop working if you block them. Your squad is stored separately in browser storage. Clearing all site data also removes your squad.',
+            'Managing your data' => 'You can delete or block cookies in your browser settings. Sign-in may stop working if you block them. Your squad is stored separately in browser storage. Clearing site data removes your local copy of the squad. League memberships and previously submitted lineups remain on the server.',
         ],
     ],
 ];

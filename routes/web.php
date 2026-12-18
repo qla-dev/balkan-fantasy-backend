@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\FantasyController;
 use App\Http\Controllers\SocialLoginController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
@@ -15,6 +16,14 @@ Route::prefix('endpoints/auth')->controller(SocialLoginController::class)->group
     Route::get('/session', 'session');
     Route::post('/logout', 'logout');
     Route::post('/{provider}', 'login')->whereIn('provider', ['google', 'apple'])->middleware('throttle:15,1');
+});
+
+Route::prefix('endpoints/fantasy')->controller(FantasyController::class)->group(function () {
+    Route::post('/sync', 'sync')->middleware('throttle:60,1');
+    Route::get('/overview', 'overview');
+    Route::get('/standings/{scope}', 'standings')->where('scope', 'world|country|[0-9]+');
+    Route::post('/leagues', 'create')->middleware('throttle:12,1');
+    Route::post('/leagues/join', 'join')->middleware('throttle:20,1');
 });
 
 // Expo Router resolves the screen after loading the same HTML for every app URL.

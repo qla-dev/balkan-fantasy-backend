@@ -8,6 +8,7 @@ use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\Client\RequestException;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Http;
 
@@ -70,13 +71,46 @@ class SocialLoginController extends Controller
             abort_unless(($claims->nonce ?? null) === $this->nonce($request), 401, 'Invalid sign-in challenge.');
         }
 
+        $name = is_string($claims->name ?? null) ? trim($claims->name) : '';
+        if ($name === '') {
+            $name = $this->joinName($claims->given_name ?? null, $claims->family_name ?? null);
+        }
+
         $request->session()->regenerate(true);
         $request->session()->put('manager', [
             'id' => hash('sha256', $provider.':'.$claims->sub),
             'provider' => $provider,
+            'name' => $name !== '' ? mb_substr($name, 0, 80) : null,
         ]);
 
         return $this->session($request);
+    }
+
+    // Apple's name scope requires form_post. Older clients return the token in a fragment.
+    // The opener owns the session and verifies the token before using the name as a hint.
+    public function appleCallback(Request $request): Response
+    {
+        $nonce = base64_encode(random_bytes(18));
+        $posted = null;
+        if ($request->isMethod('post')) {
+            $posted = array_filter($request->only(['state', 'id_token', 'error']), 'is_string');
+            $user = $request->post('user');
+            $details = is_string($user) ? json_decode($user, true) : null;
+            $posted['name'] = mb_substr($this->joinName(
+                $details['name']['firstName'] ?? null, $details['name']['lastName'] ?? null
+            ), 0, 80);
+        }
+
+        return response()->view('apple-callback', compact('nonce', 'posted'))->withHeaders([
+            'Content-Security-Policy' => "default-src 'none'; script-src 'nonce-$nonce'; base-uri 'none'; frame-ancestors 'none'",
+            'Cache-Control' => 'no-store',
+            'Referrer-Policy' => 'no-referrer',
+        ]);
+    }
+
+    private function joinName(mixed $first, mixed $last): string
+    {
+        return trim(implode(' ', array_map('trim', array_filter([$first, $last], 'is_string'))));
     }
 
     public function logout(Request $request): JsonResponse

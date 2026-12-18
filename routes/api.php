@@ -2,21 +2,13 @@
 
 use App\Football\FixtureDirectory;
 use App\Football\PlayerDirectory;
+use App\Http\Controllers\SocialLoginController;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', fn () => ['app' => 'Balkan Fantasy', 'version' => '1.0.0']);
 
-// The Apple response stays in the URL fragment. The opener owns the Laravel session.
-Route::get('/auth/apple/callback', function () {
-    $nonce = base64_encode(random_bytes(18));
-
-    return response()->view('apple-callback', ['nonce' => $nonce])->withHeaders([
-        'Content-Security-Policy' => "default-src 'none'; script-src 'nonce-$nonce'; base-uri 'none'; frame-ancestors 'none'",
-        'Cache-Control' => 'no-store',
-        'Referrer-Policy' => 'no-referrer',
-    ]);
-});
+Route::match(['get', 'post'], '/auth/apple/callback', [SocialLoginController::class, 'appleCallback']);
 
 // Serve the last local directory if the browser cannot reach the live relay.
 Route::get('/api/football', function () {

@@ -46,15 +46,21 @@ class WebAppTest extends TestCase
         $html = file_get_contents(public_path('index.html'));
         $this->assertStringContainsString('<title>Balkan Fantasy</title>', $html);
         $this->assertStringContainsString('viewport-fit=cover', $html);
-        $this->assertStringContainsString('name="apple-mobile-web-app-status-bar-style" content="black-translucent"', $html);
-        // Safari can use the page canvas for the top inset even with a bottom toolbar.
-        $this->assertStringContainsString('body { margin: 0; overflow: hidden; background: #311322; }', $html);
-        $this->assertMatchesRegularExpression('/<div id="root"><\/div>\s*<div id="toolbar-background" aria-hidden="true"><\/div>/', $html);
-        $this->assertMatchesRegularExpression('/#toolbar-background:not\(\[hidden\]\)\s*\{[^}]*position: fixed;[^}]*background-color: #fff;/', $html);
+        $this->assertStringContainsString('name="apple-mobile-web-app-status-bar-style" content="default"', $html);
+        $this->assertStringContainsString('name="theme-color"', $html);
+        $this->assertStringContainsString('html, body { background-color: var(--bf-top, #fff); }', $html);
+        // Both fixed edges live outside the animated router, with an exception for login.
+        $this->assertMatchesRegularExpression('/<div id="root"><\/div>\s*<div id="status-background" aria-hidden="true"><\/div>\s*<div id="toolbar-background" aria-hidden="true"><\/div>/', $html);
+        $this->assertStringContainsString('@media (max-width: 1024px)', $html);
+        foreach (['status' => 'top', 'toolbar' => 'bottom'] as $element => $edge) {
+            $this->assertMatchesRegularExpression('/html:not\(\[data-screen="login"\]\) #'.$element.'-background[^{]*\{[^}]*position: fixed;/', $html);
+            $this->assertMatchesRegularExpression('/#'.$element.'-background\s*\{[^}]*safe-area-inset-'.$edge.'[^}]*background-color: var\(--bf-'.$edge.', #fff\);/', $html);
+        }
         $this->assertSame(1, preg_match('#src="(/_expo/[^"]+\.js)"#', $html, $matches));
         $this->assertFileExists(public_path(ltrim($matches[1], '/')));
         $this->assertSame(1, preg_match('#rel="stylesheet" href="(/_expo/[^"]+\.css)"#', $html, $styles));
-        $this->assertFileExists(public_path(ltrim($styles[1], '/')));
+        $css = file_get_contents(public_path(ltrim($styles[1], '/')));
+        $this->assertMatchesRegularExpression('/html\[data-screen="?team"?\] \.bf-screen \*\s*\{[^}]*user-select:\s*none;[^}]*-webkit-touch-callout:\s*none;/', $css);
     }
 
     public function test_backend_and_missing_assets_do_not_serve_expo_html(): void
