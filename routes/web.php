@@ -1,6 +1,13 @@
 <?php
 
+use App\Http\Controllers\SocialLoginController;
 use Illuminate\Support\Facades\Route;
+
+Route::prefix('endpoints/auth')->controller(SocialLoginController::class)->group(function () {
+    Route::get('/session', 'session');
+    Route::post('/logout', 'logout');
+    Route::post('/{provider}', 'login')->whereIn('provider', ['google', 'apple'])->middleware('throttle:15,1');
+});
 
 // Expo Router resolves the screen after loading the same HTML for every app URL.
 Route::get('/{path?}', function () {

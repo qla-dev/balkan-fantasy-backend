@@ -1,13 +1,15 @@
 # Balkan Fantasy
 
-Laravel 12 serves the Expo Router web build and football feed on the same domain. The release in `public/` comes from the separate [native project](https://github.com/qla-dev/balkan-fantasy). The web server needs PHP 8.2+ and the extensions in `composer.lock`. The repository includes Composer and the prebuilt Expo release.
+Laravel 12 serves the Expo Router web build and HTTP API on Leftor. Northflank runs the live football WebSocket. The release in `public/` comes from the separate [native project](https://github.com/qla-dev/balkan-fantasy). The web server needs PHP 8.2+ and the extensions in `composer.lock`. The repository includes Composer and the prebuilt Expo release.
 
 | URL | Purpose |
 | --- | --- |
-| `/`, `/setup`, `/matches`, `/match/123` | Expo Router screens and direct links |
+| `/`, `/login`, `/setup`, `/matches`, `/match/123` | Expo Router screens and direct links |
+| `/endpoints/auth/session` | Current manager, sign-in challenge and public Google web client ID |
+| `/endpoints/auth/google`, `/endpoints/auth/apple`, `/endpoints/auth/logout` | Session actions via POST with a CSRF token |
 | `/endpoints` | Backend identity |
 | `/endpoints/api/football` | Last local fixture and player directory, cached for 60 seconds |
-| `/endpoints/ws` | WebSocket upgrade to the football relay |
+| `wss://ws--bk-websocket--9rxlh7qpmd6j.code.run/endpoints/ws` | Production football relay |
 | `/up` | Laravel health check |
 | `/redeploy.php` or `/public/redeploy.php` | Opening this URL starts a deployment |
 
@@ -17,12 +19,23 @@ Laravel 12 serves the Expo Router web build and football feed on the same domain
 2. Copy `.env.example` to `.env` on the server, set `APP_ENV=production`, `APP_DEBUG=false`, `APP_URL` to the canonical HTTPS origin and enter the server's MySQL credentials for `bonacome_bf`. Set `SPORTS_API_KEY` only on the server. Keep `storage/` and `bootstrap/cache/` writable by PHP.
 3. On a new installation with no application key, run `php composer.phar install --no-dev --optimize-autoloader` followed by `php artisan key:generate`. Preserve the key across updates.
 4. Open `/redeploy.php` in the browser. For cPanel Git Version Control use Manage → Pull or Deploy → Update from Remote → Deploy HEAD Commit. After updating the checkout, cPanel invokes the same PHP script with `--no-pull`.
-5. Run `php artisan football:fixtures`, then supervise one `php artisan football:live` process bound to `127.0.0.1:8090`. Preserve `storage/app/private/football/` across deployments. See [FOOTBALL.md](FOOTBALL.md) for imports and the lineup cache.
-6. Configure the public HTTPS server for [WebSocket upgrades](#websocket-proxy). The relay accepts the origin in `APP_URL` by default in production. If both www and bare domains serve the app, list both HTTPS origins in `FOOTBALL_ORIGINS`, separated by commas.
+5. The Northflank service `bk-websocket` builds `deploy/football/Dockerfile` from the repository root. It uses one instance, a public HTTP port on 8090 and a runtime secret named `SPORTS_API_KEY`. The startup script imports fixtures before starting the relay. Allow several minutes for a cold start. Include the website origins and the relay's HTTPS origin in `FOOTBALL_ORIGINS` for browser and Android connections.
 
-The browser uses the current host and upgrades to WSS on HTTPS. After 2.5 seconds without the initial fixtures frame it tries one HTTP snapshot. That endpoint uses local files only. A server without a running relay can show previously imported fixtures and lineups, but live scores and match details need the relay. Set `EXPO_PUBLIC_FOOTBALL_WS_URL` to the full WSS URL for iOS and Android production builds.
+The web export gets its WSS address from `scripts/build-web.mjs`. Expo development and mobile builds default to the same Northflank endpoint. After 2.5 seconds without the initial fixtures frame the browser tries one HTTP snapshot. This reads files on the web host, so it only has data if you separately imported fixtures and lineups there. See [FOOTBALL.md](FOOTBALL.md).
 
-## WebSocket proxy
+## Social sign-in
+
+Laravel validates Google and Apple ID tokens against the provider's signing keys. The app uses a Laravel session cookie. Keep the session and cache drivers available, allow outgoing HTTPS to the key endpoints and set `SESSION_SECURE_COOKIE=true` on HTTPS. This flow uses public client IDs only. Keep OAuth client secrets out of the app, Expo configuration and repository.
+
+- The web app opens an Expo AuthSession popup for Google. In [Google Cloud](https://console.cloud.google.com/auth/clients?project=balkan-fantasy), open the web client used by Laravel (`GOOGLE_WEB_CLIENT_ID` or the default in `config/services.php`). Add each complete callback URL under **Authorized redirect URIs**. Use `http://localhost:8081/oauthredirect` for Expo, `http://localhost:8000/oauthredirect` for the local export and `https://balkanfantasy.com/oauthredirect` for production. Add any additional hostnames separately, including www if served. The scheme, hostname, port and path must match the [Google OAuth redirect URI](https://developers.google.com/identity/openid-connect/openid-connect) exactly.
+- For Android register the package `fantasy.qla.dev` and the signing certificate SHA-1 for each build in the same Google project. For iOS the Expo config uses the corresponding OAuth iOS client and reversed URL scheme. Override both together with `EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID`. Enable Sign in with Apple for the bundle ID matching `APPLE_CLIENT_ID` (default `fantasy.qla.dev`).
+- Rebuild the native app after changing providers or schemes. Native development builds can use `EXPO_PUBLIC_API_URL` to reach a Laravel server from a physical device. In local web development run Laravel on port 8000 alongside Expo on port 8081.
+
+Signed-out visitors can open public scores and player details. On first sign-in, any existing local team belongs to the first manager to sign in on that device. Each manager's profile and squad stay in separate local storage on the device. Signing out preserves them. Restarting setup clears the active manager's team and preferences and opens the first question.
+
+## Optional same-host WebSocket proxy
+
+These instructions apply when hosting the website and relay together. Run `php artisan football:fixtures`, then supervise one `php artisan football:live` process on `127.0.0.1:8090`. Update the WSS address in `scripts/build-web.mjs` and rebuild the web release.
 
 For Nginx in front of the application, the hosting administrator should include [football-ws.conf](deploy/nginx/football-ws.conf) in the `balkanfantasy.com` HTTPS server block. It routes only `/endpoints/ws` to the loopback relay and forwards the WebSocket upgrade headers. Keep port 8090 private. The proxy and the running `php artisan football:live` process must share the same loopback interface. The domain needs a valid certificate covering `balkanfantasy.com`.
 

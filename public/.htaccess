@@ -20,7 +20,7 @@ DirectoryIndex index.html index.php
 
     # Expo deep links must work before Composer or the API has been bootstrapped.
     RewriteCond %{REQUEST_METHOD} ^(?:GET|HEAD)$
-    RewriteRule ^(?:(?:setup|create-team|matches|leagues|transfers|more|settings)|(?:league|match|player|transfer)/[^/.]+)/?$ index.html [L]
+    RewriteRule ^(?:(?:login|oauthredirect|setup|create-team|matches|leagues|transfers|more|settings)|(?:league|match|player|transfer)/[^/.]+)/?$ index.html [L]
 
     # Apache 2.4.47+ can tunnel ws:// through mod_proxy_http without mod_proxy_wstunnel.
     <IfModule mod_proxy.c>

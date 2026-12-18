@@ -11,7 +11,7 @@ class WebAppTest extends TestCase
 {
     public function test_home_and_direct_links_serve_the_same_expo_build(): void
     {
-        foreach (['/', '/matches', '/setup', '/match/321', '/player/sp-23', '/league/1', '/transfer/sp-17'] as $url) {
+        foreach (['/', '/login', '/oauthredirect', '/matches', '/setup', '/match/321', '/player/sp-23', '/league/1', '/transfer/sp-17'] as $url) {
             $page = $this->get($url)->assertOk();
             $this->assertSame(public_path('index.html'), $page->baseResponse->getFile()->getPathname());
         }

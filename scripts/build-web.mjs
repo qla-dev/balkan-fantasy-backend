@@ -10,16 +10,23 @@ const dist = join(native, 'dist');
 const output = join(root, 'public');
 if (!existsSync(expo)) throw new Error(`Run npm ci in ${native} first.`);
 
-// The production web build uses its own origin. Never inline local relay settings.
-const env = { ...process.env, EXPO_NO_DOTENV: '1', NODE_ENV: 'production' };
-delete env.EXPO_PUBLIC_FOOTBALL_WS_URL;
-execFileSync(process.execPath, [expo, 'export', '--platform', 'web', '--max-workers', '3'], {
+// Leftor serves the web app and API. The long-running relay runs on Northflank.
+const env = {
+  ...process.env,
+  EXPO_NO_DOTENV: '1',
+  NODE_ENV: 'production',
+  EXPO_PUBLIC_FOOTBALL_WS_URL: 'wss://ws--bk-websocket--9rxlh7qpmd6j.code.run/endpoints/ws',
+};
+execFileSync(process.execPath, [expo, 'export', '--platform', 'web', '--clear', '--max-workers', '3'], {
   cwd: native, env, stdio: 'inherit',
 });
 
 const html = readFileSync(join(dist, 'index.html'), 'utf8');
 const entry = html.match(/src="\/(_expo\/static\/js\/web\/entry-[a-f0-9]+\.js)"/)?.[1];
 if (!entry || !existsSync(join(dist, entry))) throw new Error('Missing Expo Router web bundle.');
+if (!readFileSync(join(dist, entry), 'utf8').includes(env.EXPO_PUBLIC_FOOTBALL_WS_URL)) {
+  throw new Error('Production football WebSocket URL missing from the Expo bundle.');
+}
 
 // Copy only Expo outputs. Laravel owns public/index.php and public/.htaccess.
 for (const name of ['assets', '_expo', 'favicon.ico', 'index.html']) {

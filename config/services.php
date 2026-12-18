@@ -2,6 +2,11 @@
 
 return [
 
+    'google' => [
+        'client_id' => env('GOOGLE_WEB_CLIENT_ID', '1079190944329-pfr1qgp581tgugqgkq17dotrf4uek69q.apps.googleusercontent.com'),
+    ],
+    'apple' => ['client_id' => env('APPLE_CLIENT_ID', 'fantasy.qla.dev')],
+
     /*
     |--------------------------------------------------------------------------
     | Third Party Services

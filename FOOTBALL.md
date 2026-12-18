@@ -4,6 +4,10 @@ Laravel 12 runs the local WebSocket relay on PHP 8.2 or later. The Expo app open
 
 ## Local setup
 
+The app connects directly to the Northflank relay in development and production. Run `npm run web` in `native` and open [Matches](http://localhost:8081/matches). Local web origins on ports 8000, 8081 and 8082 are allowed on the relay. No local SportsAPI key is needed for this connection.
+
+## Optional local relay
+
 Run these commands in `backend`. On a fresh checkout, run `composer install`, copy `.env.example` to `.env`, configure your database, run `php artisan key:generate`, and set `SPORTS_API_KEY` in the private `.env` file. Keep this secret out of Expo and browser code. The [deployment guide](README.md) covers production HTTPS, WebSocket routing and the cached HTTP fallback.
 
 ```sh
@@ -11,7 +15,7 @@ php artisan football:fixtures
 php artisan football:live
 ```
 
-In another terminal, run `npm run web` in `native` and open [Matches](http://localhost:8081/matches). You can view scores without creating a fantasy squad. The regular onboarding flow remains at the root.
+Set `EXPO_PUBLIC_FOOTBALL_WS_URL=ws://127.0.0.1:8090` in `native/.env.local` and restart Expo for local web testing. Remove this override to switch back to Northflank.
 
 ## Fixture coverage
 
@@ -47,7 +51,7 @@ The formula is in `app/Football/FantasyPricing.php`. The app keeps existing squa
 
 ## Connections
 
-Local defaults are `127.0.0.1:8090` on the server, `ws://127.0.0.1:8090` for web and iOS Simulator, and `ws://10.0.2.2:8090` for Android Emulator. The Expo web origins are listed in `FOOTBALL_ORIGINS`. For physical devices use a trusted, reachable relay address in `EXPO_PUBLIC_FOOTBALL_WS_URL` and configure the server listener and origins accordingly. The local relay has no public user authentication. Keep it on loopback for local development and put access controls and TLS in front of a deployed service.
+The default address for web, iOS and Android is `wss://ws--bk-websocket--9rxlh7qpmd6j.code.run/endpoints/ws`. The optional local server listens on `127.0.0.1:8090`. To use it in the Android emulator, set `EXPO_PUBLIC_FOOTBALL_WS_URL=ws://10.0.2.2:8090` and include `http://10.0.2.2:8090` in `FOOTBALL_ORIGINS`. Keep the local server on loopback. The relay serves public data and does not authenticate users.
 
 ## Verification
 
