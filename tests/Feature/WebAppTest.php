@@ -9,6 +9,28 @@ use Tests\TestCase;
 
 class WebAppTest extends TestCase
 {
+    public function test_login_documents_are_public_localized_pages_without_session_cookies(): void
+    {
+        config(['session.cookie' => 'test_session', 'session.lifetime' => 90]);
+        foreach ([
+            'bs' => ['Politika privatnosti', 'Uslovi korištenja', 'Kolačići'],
+            'en' => ['Privacy policy', 'Terms of use', 'Cookies'],
+            'de' => ['Datenschutzerklärung', 'Nutzungsbedingungen', 'Cookies'],
+        ] as $language => $titles) {
+            foreach (['privacy', 'terms', 'cookies'] as $index => $document) {
+                $response = $this->get("/$document?lang=$language")->assertOk()
+                    ->assertSee('<html lang="'.$language.'">', false)
+                    ->assertSee('<h1>'.$titles[$index].'</h1>', false)
+                    ->assertDontSee('/_expo/');
+                $this->assertEmpty($response->headers->getCookies());
+                if ($document === 'cookies') {
+                    $response->assertSee('test_session')->assertSee('90')->assertSee('XSRF-TOKEN');
+                }
+            }
+        }
+        $this->get('/privacy?lang=unknown')->assertOk()->assertSee('Politika privatnosti');
+    }
+
     public function test_home_and_direct_links_serve_the_same_expo_build(): void
     {
         foreach (['/', '/login', '/oauthredirect', '/matches', '/setup', '/match/321', '/player/sp-23', '/league/1', '/transfer/sp-17'] as $url) {

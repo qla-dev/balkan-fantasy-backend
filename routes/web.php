@@ -1,7 +1,15 @@
 <?php
 
 use App\Http\Controllers\SocialLoginController;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
+
+Route::get('/{document}', function (Request $request, string $document) {
+    $language = $request->query('lang');
+    app()->setLocale(in_array($language, ['bs', 'en', 'de'], true) ? $language : 'bs');
+
+    return view('legal', ['document' => $document]);
+})->whereIn('document', ['privacy', 'terms', 'cookies'])->withoutMiddleware('web');
 
 Route::prefix('endpoints/auth')->controller(SocialLoginController::class)->group(function () {
     Route::get('/session', 'session');
