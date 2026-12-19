@@ -2,13 +2,19 @@
 
 namespace Tests\Feature;
 
+use App\Services\DeviceLogin;
 use Firebase\JWT\JWT;
+use Illuminate\Foundation\Http\Middleware\ValidateCsrfToken;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Cookie;
 use Illuminate\Support\Facades\Http;
 use OpenSSLAsymmetricKey;
 use Tests\TestCase;
 
 class SocialLoginTest extends TestCase
 {
+    use RefreshDatabase;
+
     private OpenSSLAsymmetricKey $key;
 
     protected function setUp(): void
@@ -46,15 +52,136 @@ class SocialLoginTest extends TestCase
         ], $this->key, 'RS256', 'testing');
     }
 
+    private function reopen(array $cookies, string $client = 'ios'): void
+    {
+        $this->app['session.store']->flush();
+        Cookie::flushQueuedCookies();
+        $this->unencryptedCookies = [];
+        $this->withCredentials()->withUnencryptedCookies($cookies)->withHeader('X-Balkan-Client', $client);
+    }
+
+    public function test_ios_restores_apple_login_with_a_new_session_and_logout_prevents_reuse(): void
+    {
+        $this->withHeader('X-Balkan-Client', 'ios');
+        $initial = $this->getJson('/endpoints/auth/session')->assertCookieMissing(DeviceLogin::COOKIE);
+        $token = $this->token(['iss' => 'https://appleid.apple.com', 'aud' => 'ios-app', 'nonce' => $initial->json('nonce')]);
+        $login = $this->postJson('/endpoints/auth/apple', ['id_token' => $token])->assertOk();
+        $account = $login->json('account.id');
+        $cookie = $login->getCookie(DeviceLogin::COOKIE, false);
+        $this->assertTrue($cookie->isSecure() && $cookie->isHttpOnly());
+        $this->assertSame('strict', $cookie->getSameSite());
+        $this->assertSame('/endpoints/auth', $cookie->getPath());
+        $this->assertNull($cookie->getDomain());
+        $this->assertEqualsWithDelta(now()->addDays(365)->timestamp, $cookie->getExpiresTime(), 5);
+        $raw = $login->getCookie(DeviceLogin::COOKIE)->getValue();
+        $login->assertDontSee($raw)->assertDontSee($token);
+        $this->assertDatabaseHas('fantasy_device_logins', ['account' => $account, 'token_hash' => hash('sha256', $raw)]);
+        $device = [DeviceLogin::COOKIE => $cookie->getValue()];
+        $this->travel(121)->minutes();
+        $this->reopen($device);
+        $restored = $this->getJson('/endpoints/auth/session')->assertOk()->assertJsonPath('account.id', $account)
+            ->assertJsonPath('account.provider', 'apple');
+        $this->assertNotSame($login->json('csrf'), $restored->json('csrf'));
+        $this->postJson('/endpoints/fantasy/sync', ['team' => 'Stars'])->assertOk();
+        $this->postJson('/endpoints/auth/logout')->assertOk()->assertCookieExpired(DeviceLogin::COOKIE)
+            ->assertJsonPath('account', null);
+        $this->assertDatabaseCount('fantasy_device_logins', 0);
+        $this->reopen($device);
+        $this->getJson('/endpoints/auth/session')->assertOk()->assertJsonPath('account', null);
+    }
+
+    public function test_android_restores_a_valid_existing_session_and_renews_the_device_cookie(): void
+    {
+        $login = $this->postJson('/endpoints/auth/google', ['id_token' => $this->token()])
+            ->assertOk()->assertCookieMissing(DeviceLogin::COOKIE);
+        $this->withHeader('X-Balkan-Client', 'android');
+        $upgrade = $this->getJson('/endpoints/auth/session')->assertOk();
+        $device = [DeviceLogin::COOKIE => $upgrade->getCookie(DeviceLogin::COOKIE, false)->getValue()];
+        $this->travel(300)->days();
+        $this->reopen($device, 'android');
+        $renewed = $this->getJson('/endpoints/auth/session')->assertJsonPath('account.id', $login->json('account.id'))
+            ->assertJsonPath('account.provider', 'google')->assertCookie(DeviceLogin::COOKIE);
+        $this->assertDatabaseCount('fantasy_device_logins', 1);
+        $this->travel(90)->days();
+        $this->reopen([DeviceLogin::COOKIE => $renewed->getCookie(DeviceLogin::COOKIE, false)->getValue()], 'android');
+        $this->getJson('/endpoints/auth/session')->assertJsonPath('account.id', $login->json('account.id'));
+        $this->travel(366)->days();
+        $this->reopen($device, 'android');
+        $this->getJson('/endpoints/auth/session')->assertJsonPath('account', null)->assertCookieExpired(DeviceLogin::COOKIE);
+    }
+
+    public function test_an_expired_session_requires_a_fresh_csrf_token_before_syncing(): void
+    {
+        // Exercise the same CSRF checks as a phone returning from the background.
+        $this->app->instance(ValidateCsrfToken::class, new class($this->app, $this->app['encrypter']) extends ValidateCsrfToken
+        {
+            protected function runningUnitTests(): bool
+            {
+                return false;
+            }
+        });
+        $this->withSession(['manager' => ['id' => hash('sha256', 'apple:demo'), 'provider' => 'apple']]);
+        $initial = $this->withHeader('X-Balkan-Client', 'ios')->getJson('/endpoints/auth/session')->assertOk();
+        $device = [DeviceLogin::COOKIE => $initial->getCookie(DeviceLogin::COOKIE, false)->getValue()];
+        $this->travel(121)->minutes();
+        $this->reopen($device);
+        $this->withHeader('X-CSRF-TOKEN', $initial->json('csrf'))
+            ->postJson('/endpoints/fantasy/sync', ['team' => 'Stars'])->assertStatus(419);
+        $this->assertDatabaseCount('fantasy_managers', 0);
+        $this->reopen($device);
+        $restored = $this->getJson('/endpoints/auth/session')->assertOk();
+        $session = config('session.cookie');
+        $this->reopen([$session => $restored->getCookie($session, false)->getValue()]);
+        $this->withHeader('X-CSRF-TOKEN', $restored->json('csrf'))
+            ->postJson('/endpoints/fantasy/sync', ['team' => 'Stars'])->assertOk();
+        $this->assertDatabaseCount('fantasy_managers', 1);
+    }
+
+    public function test_logout_only_revokes_one_device_but_profile_deletion_revokes_all_devices(): void
+    {
+        $devices = [];
+        foreach (['ios', 'android', 'ios'] as $platform) {
+            $this->reopen([], $platform);
+            $response = $this->postJson('/endpoints/auth/google', ['id_token' => $this->token()])->assertOk();
+            $devices[] = [
+                DeviceLogin::COOKIE => $response->getCookie(DeviceLogin::COOKIE, false)->getValue(),
+                config('session.cookie') => $response->getCookie(config('session.cookie'), false)->getValue(),
+            ];
+        }
+        $this->assertDatabaseCount('fantasy_device_logins', 3);
+        $this->postJson('/endpoints/auth/logout')->assertOk();
+        $this->assertDatabaseCount('fantasy_device_logins', 2);
+        $this->reopen($devices[1], 'android');
+        $this->postJson('/endpoints/fantasy/sync', ['team' => 'Stars'])->assertOk();
+        $this->postJson('/endpoints/auth/delete-profile', ['confirmed' => true])->assertOk()->assertJsonPath('account', null);
+        $this->assertDatabaseCount('fantasy_device_logins', 0);
+        $this->reopen($devices[0]);
+        $this->postJson('/endpoints/fantasy/sync', ['team' => 'Old'])->assertUnauthorized();
+        $this->getJson('/endpoints/auth/session')->assertJsonPath('account', null);
+        $this->assertDatabaseCount('fantasy_managers', 0);
+    }
+
+    public function test_unrecognized_device_cookie_and_browser_cannot_restore_a_mobile_account(): void
+    {
+        $this->reopen([], 'android');
+        $login = $this->postJson('/endpoints/auth/google', ['id_token' => $this->token()])->assertOk();
+        $cookie = $login->getCookie(DeviceLogin::COOKIE, false)->getValue();
+        $this->reopen([DeviceLogin::COOKIE => 'not-a-cookie']);
+        $this->getJson('/endpoints/auth/session')->assertJsonPath('account', null);
+        $this->reopen([DeviceLogin::COOKIE => $cookie]);
+        $this->withHeader('Sec-Fetch-Site', 'same-origin')->getJson('/endpoints/auth/session')->assertJsonPath('account', null);
+        $this->assertDatabaseCount('fantasy_device_logins', 1);
+    }
+
     public function test_web_login_rotates_the_challenge_and_logout_clears_the_account(): void
     {
-        $this->withHeader('Origin', 'http://localhost:8081');
+        $this->withHeader('Origin', 'http://localhost:8081')->withHeader('X-Balkan-Client', 'ios');
         $initial = $this->getJson('/endpoints/auth/session')->assertOk()
             ->assertJsonPath('account', null)->assertJsonPath('googleClientId', 'web-client');
         $payload = ['id_token' => $this->token(['nonce' => $initial->json('nonce'), 'name' => '  Amra Hodžić '])];
         $login = $this->postJson('/endpoints/auth/google', $payload)->assertOk()
             ->assertJsonPath('account.provider', 'google')->assertJsonPath('account.name', 'Amra Hodžić')
-            ->assertJsonMissingPath('id_token');
+            ->assertJsonMissingPath('id_token')->assertCookieMissing(DeviceLogin::COOKIE);
         $this->assertNotSame($initial->json('csrf'), $login->json('csrf'));
         $this->getJson('/endpoints/auth/session')->assertJsonPath('account.id', $login->json('account.id'))
             ->assertJsonPath('account.name', 'Amra Hodžić');

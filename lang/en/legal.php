@@ -28,6 +28,7 @@ return [
         'sections' => [
             'Advertising' => 'Google and its partners may use cookies to deliver and measure ads, prevent fraud and, with your consent, personalise ads on the web.',
             'Sign-in and security' => 'The :session cookie connects your browser to your session. XSRF-TOKEN helps protect against requests other sites might try to send on your behalf. Both cookies expire after :minutes minutes of inactivity.',
+            'Staying signed in on your phone' => 'The iOS and Android apps use a protected bf_device cookie to restore your sign-in. The server stores a hash of the device token, your account identifier, the provider and the expiry date. The cookie lasts up to 365 days and is renewed when you use the app. Signing out removes access on that device. Deleting your profile cancels all remembered device logins.',
             'Signing in with other services' => 'When you open the sign-in window, Apple or Google may use their own cookies on their sites.',
             'Managing your data' => 'You can delete or block cookies in your browser settings. Sign-in may stop working if you block them. Your squad is stored separately in browser storage. Clearing site data removes your local copy of the squad. League memberships and previously submitted lineups remain on the server.',
         ],

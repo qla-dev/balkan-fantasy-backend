@@ -28,6 +28,7 @@ return [
         'sections' => [
             'Werbung' => 'Google und seine Partner können Cookies verwenden, um Anzeigen auszuliefern, deren Reichweite zu messen, Betrug zu verhindern und mit deiner Einwilligung Werbung im Web zu personalisieren.',
             'Anmeldung und Sicherheit' => 'Das Cookie :session verbindet deinen Browser mit deiner Sitzung. XSRF-TOKEN schützt vor Anfragen, die andere Websites in deinem Namen senden könnten. Beide Cookies laufen nach :minutes Minuten Inaktivität ab.',
+            'Auf dem Smartphone angemeldet bleiben' => 'Die Apps für iOS und Android verwenden das geschützte Cookie bf_device, um deine Anmeldung wiederherzustellen. Der Server speichert einen Hash des Gerätetokens, deine Kontokennung, den Anbieter und das Ablaufdatum. Das Cookie ist bis zu 365 Tage gültig und wird bei Nutzung der App erneuert. Wenn du dich abmeldest, endet der Zugriff auf diesem Gerät. Wenn du dein Profil löschst, werden alle gespeicherten Geräteanmeldungen widerrufen.',
             'Anmeldung über andere Dienste' => 'Wenn du das Anmeldefenster öffnest, können Apple oder Google auf ihren Websites eigene Cookies verwenden.',
             'Deine Daten verwalten' => 'Du kannst Cookies in den Browsereinstellungen löschen oder blockieren. Ohne Cookies funktioniert die Anmeldung möglicherweise nicht. Dein Kader wird separat im Browser gespeichert. Das Löschen der Websitedaten entfernt die lokale Kopie des Kaders. Ligamitgliedschaften und frühere Aufstellungen bleiben auf dem Server.',
         ],

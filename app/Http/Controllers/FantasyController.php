@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Football\FantasyDuels;
 use App\Football\FantasyResults;
 use App\Football\SquadClubs;
+use App\Services\DeviceLogin;
 use Illuminate\Database\Connection;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Http\JsonResponse;
@@ -24,7 +25,7 @@ class FantasyController extends Controller
     private function account(Request $request): string
     {
         $account = $request->session()->get('manager.id');
-        abort_unless(is_string($account) && $account !== '', 401);
+        abort_unless(is_string($account) && $account !== '' && DeviceLogin::active($request), 401);
 
         return $account;
     }
@@ -51,6 +52,7 @@ class FantasyController extends Controller
         $request->validate(['confirmed' => ['required', 'accepted']]);
         $this->db->transaction(function () use ($account, $request) {
             $manager = $this->db->table('fantasy_managers')->where('account', $account)->lockForUpdate()->first();
+            DeviceLogin::revokeAll($account);
             if (! $manager) {
                 return;
             }

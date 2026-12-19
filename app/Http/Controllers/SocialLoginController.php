@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Services\DeviceLogin;
 use Firebase\JWT\JWK;
 use Firebase\JWT\JWT;
 use Illuminate\Http\Client\ConnectionException;
@@ -26,6 +27,13 @@ class SocialLoginController extends Controller
     ];
 
     public function session(Request $request): JsonResponse
+    {
+        DeviceLogin::resume($request);
+
+        return $this->sessionResponse($request);
+    }
+
+    private function sessionResponse(Request $request): JsonResponse
     {
         return response()->json([
             'account' => $request->session()->get('manager'),
@@ -76,6 +84,7 @@ class SocialLoginController extends Controller
             $name = $this->joinName($claims->given_name ?? null, $claims->family_name ?? null);
         }
 
+        DeviceLogin::revoke($request);
         $request->session()->regenerate(true);
         $request->session()->put('manager', [
             'id' => hash('sha256', $provider.':'.$claims->sub),
@@ -83,7 +92,9 @@ class SocialLoginController extends Controller
             'name' => $name !== '' ? mb_substr($name, 0, 80) : null,
         ]);
 
-        return $this->session($request);
+        DeviceLogin::remember($request);
+
+        return $this->sessionResponse($request);
     }
 
     // Apple's name scope requires form_post. Older clients return the token in a fragment.
@@ -115,10 +126,11 @@ class SocialLoginController extends Controller
 
     public function logout(Request $request): JsonResponse
     {
+        DeviceLogin::revoke($request);
         $request->session()->invalidate();
         $request->session()->regenerateToken();
 
-        return $this->session($request);
+        return $this->sessionResponse($request);
     }
 
     private function nonce(Request $request): string

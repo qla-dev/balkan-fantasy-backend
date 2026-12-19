@@ -28,6 +28,7 @@ return [
         'sections' => [
             'Oglasi' => 'Google i njegovi partneri mogu koristiti kolačiće za prikaz i mjerenje oglasa, sprečavanje zloupotrebe i, uz tvoju saglasnost, personalizaciju oglasa na webu.',
             'Prijava i sigurnost' => 'Kolačić :session povezuje preglednik s tvojom sesijom. XSRF-TOKEN služi za zaštitu od zahtjeva koje druge stranice mogu pokušati poslati u tvoje ime. Oba kolačića ističu nakon :minutes minuta neaktivnosti.',
+            'Prijava na telefonu' => 'Aplikacije za iOS i Android koriste zaštićeni kolačić bf_device za obnovu prijave. Server čuva sažetak tokena uređaja, oznaku računa, način prijave i datum isteka. Kolačić vrijedi do 365 dana i obnavlja se korištenjem aplikacije. Odjava prekida pristup na tom uređaju. Brisanje profila poništava prijave na svim zapamćenim uređajima.',
             'Prijava putem drugih servisa' => 'Kad otvoriš prozor za prijavu, Apple ili Google mogu koristiti vlastite kolačiće na svojoj stranici.',
             'Upravljanje podacima' => 'U postavkama preglednika možeš obrisati ili blokirati kolačiće. Bez njih prijava možda neće raditi. Sastav ekipe se čuva odvojeno u lokalnoj memoriji preglednika. Brisanje svih podataka stranice uklanja lokalnu kopiju sastava. Članstva u ligama i ranije prijavljeni sastavi ostaju na serveru.',
         ],
