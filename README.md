@@ -4,7 +4,7 @@ Laravel 12 serves the Expo Router web build and HTTP API on Leftor. Northflank r
 
 ## Public preview
 
-The web home page shows a game guide and a sample competition before sign-in. The login screen also links to the preview. Guests use the bundled fixtures from `native/data/demoFootball.web.ts` for all five tables, match events, statistics and lineups. The browser opens the football WebSocket and enables its HTTP fallback only after the session lookup returns an account. Signing out disposes the live connection and pending retries. The relay itself and the iOS and Android apps retain their existing behaviour.
+Laravel renders the public guide at `/` in Bosnian, English or German. Both start buttons open `/login`. The web team tab uses `/?team=1` so reloading it returns to the game. The formation picker and scoring example in `public/home/` run locally. Guests use the bundled fixtures from `native/data/demoFootball.web.ts` for all five tables, match events, statistics and lineups. The browser opens the football WebSocket and enables its HTTP fallback only after the session lookup returns an account. Signing out disposes the live connection and pending retries. The relay itself and the iOS and Android apps retain their existing behaviour.
 
 ## Match advertising
 

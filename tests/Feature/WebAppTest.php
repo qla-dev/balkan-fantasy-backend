@@ -38,9 +38,30 @@ class WebAppTest extends TestCase
         $this->get('/privacy?lang=unknown')->assertOk()->assertSee('Politika privatnosti');
     }
 
-    public function test_home_and_direct_links_serve_the_same_expo_build(): void
+    public function test_public_home_includes_rules_and_links_straight_to_sign_in(): void
     {
-        foreach (['/', '/login', '/oauthredirect', '/matches', '/setup', '/match/321', '/player/sp-23', '/league/1', '/transfer/sp-17'] as $url) {
+        Http::preventStrayRequests();
+        foreach (['bs' => 'Započni odmah', 'en' => 'Get started', 'de' => 'Jetzt starten'] as $locale => $label) {
+            $query = $locale === 'bs' ? '' : '?lang='.$locale;
+            $page = $this->get('/'.$query)->assertOk()
+                ->assertSee('<html lang="'.$locale.'">', false)
+                ->assertSee('href="/login'.$query.'">'.$label, false)
+                ->assertSee('id="rules"', false)
+                ->assertSee('id="scoring"', false)
+                ->assertSee('href="/match/sp-9000000005'.$query.'"', false)
+                ->assertDontSee('/_expo/')->assertDontSee('adsbygoogle.js')
+                ->assertDontSee('Sve utakmice')->assertDontSee('Istraži igru bez prijave');
+            $this->assertSame(11, substr_count($page->getContent(), 'data-shirt'));
+            $this->assertSame(8, substr_count($page->getContent(), 'class="tactics '));
+            $this->assertEmpty($page->headers->getCookies());
+        }
+        $this->get('/?lang=unknown')->assertOk()->assertSee('Započni odmah');
+        Http::assertNothingSent();
+    }
+
+    public function test_team_and_direct_links_serve_the_same_expo_build(): void
+    {
+        foreach (['/?team=1', '/login', '/oauthredirect', '/matches', '/setup', '/match/321', '/player/sp-23', '/league/1', '/transfer/sp-17'] as $url) {
             $page = $this->get($url)->assertOk();
             $this->assertSame(public_path('index.html'), $page->baseResponse->getFile()->getPathname());
         }

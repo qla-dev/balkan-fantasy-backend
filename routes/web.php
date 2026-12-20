@@ -5,6 +5,16 @@ use App\Http\Controllers\SocialLoginController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
+Route::get('/', function (Request $request) {
+    if ($request->query('team') === '1') {
+        return response()->file(public_path('index.html'), ['Cache-Control' => 'no-cache']);
+    }
+    $language = $request->query('lang');
+    app()->setLocale(in_array($language, ['bs', 'en', 'de'], true) ? $language : 'bs');
+
+    return response()->view('home', ['copy' => __('home')])->header('Cache-Control', 'no-cache');
+})->withoutMiddleware('web');
+
 Route::get('/{document}', function (Request $request, string $document) {
     $language = $request->query('lang');
     app()->setLocale(in_array($language, ['bs', 'en', 'de'], true) ? $language : 'bs');

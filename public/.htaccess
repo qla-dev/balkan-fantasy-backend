@@ -18,6 +18,9 @@ DirectoryIndex index.html index.php
     # Also support the cPanel URL when the vhost already points at public/.
     RewriteRule ^public/redeploy\.php$ redeploy.php [L]
 
+    # Render the public homepage before Apache selects the Expo index file.
+    RewriteRule ^$ index.php [L]
+
     # Expo deep links must work before Composer or the API has been bootstrapped.
     RewriteCond %{REQUEST_METHOD} ^(?:GET|HEAD)$
     RewriteRule ^(?:(?:login|oauthredirect|setup|create-team|matches|leagues|transfers|more|settings)|(?:league|match|player|transfer)/[^/.]+)/?$ index.html [L]
