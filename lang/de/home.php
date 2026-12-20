@@ -23,7 +23,30 @@ return [
     'classic' => 'Klassische Liga', 'classicText' => 'Die Punkte aller Spieltage werden addiert. Hast du nach zwei Spieltagen 145 Punkte und holst weitere 78, steigt dein Punktestand auf 223.',
     'duels' => 'Fantacalcio-Duelle', 'duelsText' => 'Pro Spieltag trittst du in einer privaten Liga gegen einen Gegner an. Ein Sieg mit 78 zu 75 bringt 3 Tabellenpunkte. Für ein Remis gibt es 1 Punkt, für eine Niederlage 0.',
     'invite' => 'Wähle unter Ligen die Option Liga erstellen, lege die Regeln fest und teile den Code mit Freunden. Alle spielen mit ihrem bisherigen Kader.',
-    'leagues' => 'Ligatabellen', 'demo' => 'Demo · Fiktive Ergebnisse und Statistiken', 'details' => 'Statistik und Aufstellungen',
+    'leagues' => 'Fantasy-Ranglisten', 'world' => 'Weltrang', 'details' => 'Statistik und Aufstellungen',
+    'transfers' => 'Transfers', 'guide' => 'Kader und Transfers',
+    'tutorial' => [
+        'Wie stelle ich mein Team zusammen?' => [
+            'Melde dich an, gib Team- und Managernamen ein, wähle dein Land und gestalte dein Wappen.',
+            'Wähle eine Formation. Besetze alle 15 Plätze selbst oder nutze die automatische Auswahl. Du hast insgesamt 100 Millionen.',
+            'Prüfe die Startelf und die vier Ersatzspieler. Speichere dein Team und wähle auf dem Platz den Kapitän und seinen Stellvertreter.',
+        ],
+        'Wie funktioniert ein Transfer?' => [
+            'Tippe unter Transfers auf den Spieler, den du abgeben willst. Sein Verkaufspreis und dein Guthaben ergeben dein Budget.',
+            'Suche einen Ersatz auf derselben Position. Vergleiche die Preise und behalte höchstens zwei Spieler pro Verein im Kader.',
+            'Bestätige den Transfer vor dem Anpfiff. Du startest mit drei freien Transfers. Über dem Spielfeld siehst du, wie viele noch übrig sind.',
+        ],
+    ],
+    'trial' => 'Transfer ausprobieren', 'players' => 'Spieler', 'clubs' => 'Vereine',
+    'trialIntro' => 'Verstärke Bordo Stars. Deine Änderungen sind oben auf dem Platz zu sehen und gelten nur auf dieser Seite.',
+    'market' => [
+        'search' => 'Spieler oder Verein suchen', 'allClubs' => 'Alle Vereine', 'allPositions' => 'Alle Positionen',
+        'bank' => 'Guthaben', 'inTeam' => 'Im Team', 'incoming' => 'Zugang', 'outgoing' => 'Abgang',
+        'after' => 'Guthaben nach Transfer', 'confirm' => 'Transfer bestätigen', 'cancel' => 'Abbrechen',
+        'insufficient' => 'Für diesen Wechsel reicht dein Guthaben nicht.', 'limit' => 'Höchstens zwei Spieler pro Verein.',
+        'empty' => 'Keine Spieler für diese Filter.', 'prev' => 'Vorherige Spieler', 'next' => 'Nächste Spieler',
+        'reset' => 'Transfers zurücksetzen', 'view' => 'Zum Kader', 'bench' => 'Bank', 'asOf' => 'Preise vom',
+    ],
     'countries' => ['Bosnien und Herzegowina', 'Kroatien', 'Serbien', 'Slowenien', 'Montenegro'],
     'ready' => 'Wer wird dein Kapitän?', 'social' => 'Melde dich mit Google oder Apple an und stell dein Team zusammen.',
 ];

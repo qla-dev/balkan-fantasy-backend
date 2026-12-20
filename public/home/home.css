@@ -167,6 +167,87 @@ footer .primary { margin: 26px 0 56px }
   .deadline { color: #ba8afa }
   .bench { color: #57c4ec }
 }
+.league-list svg.cup { margin: 0; width: 32px; height: 24px }
+.bench-list { margin: 6px auto 0; text-align: center; color: #e4deec; font-size: .84rem }
+.bench-list summary { width: fit-content; margin: auto; padding: 5px 12px; font-size: .84rem }
+.bench-list[open] summary::after { transform: rotate(225deg) }
+.bench-list ul { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; padding: 0; margin: 8px 0 0; list-style: none }
+.bench-list li { border-radius: 7px; background: #ffffff14; padding: 3px 8px; font-weight: 600 }
+#rules { border-top: 1px solid var(--line) }
+.workshop { display: grid; grid-template-columns: 1fr 1.1fr; gap: clamp(26px, 5vw, 70px) }
+.tutorial ol { list-style: none; margin: 0; padding: 0; counter-reset: steps }
+.tutorial li { counter-increment: steps; display: grid; grid-template-columns: 36px 1fr; gap: 15px; color: var(--text); line-height: 1.65 }
+.tutorial li + li { margin-top: 22px }
+.tutorial li::before { content: counter(steps); display: grid; place-items: center; border-radius: 12px; height: 36px; background: #d20a2e12; color: var(--red); font-weight: 800 }
+.tutorial h2 { margin-bottom: 27px }
+.tutorial ol + h2 { margin-top: 46px }
+.market { margin-top: 10px; border-radius: 24px; padding: clamp(18px, 2vw, 30px); background: var(--soft); min-width: 0; align-self: start }
+.market h2, dialog h2 { margin: 0; font-size: clamp(1.32rem, 2vw, 1.78rem) }
+.market-top, .market-foot, .pages, .market-actions { display: flex; justify-content: space-between; align-items: center; gap: 10px }
+.market-top span { font-size: .84rem; font-weight: 650; white-space: nowrap; color: var(--text) }
+#bank { display: inline-block; text-align: center; padding: 5px 9px; margin-left: 5px; color: white; border-radius: 9px; background: #087948; font-size: .95rem }
+.market p, #balance { font-size: .95rem; margin: 12px 0; color: var(--text) }
+#last-swap:not(:empty) { padding: 9px 13px; font-size: .88rem; font-weight: 700; border-radius: 10px; background: var(--paper); border-left: 4px solid #0c995b }
+.market-info { display: block; margin: 18px 0 7px; color: var(--text); font-size: .8rem; font-weight: 700 }
+.market input, select { width: 100%; min-width: 0; min-height: 45px; padding: 9px 10px; border: 1px solid var(--line); border-radius: 12px; color: var(--ink); background-color: var(--paper); font: inherit; font-size: 1rem; text-overflow: ellipsis }
+.market input::placeholder { color: var(--text) }
+.filters { display: grid; grid-template-columns: 1.24fr 1fr; gap: 8px; margin-block: 8px }
+#players { font-size: .92rem; margin-top: 14px; min-height: 56px }
+#players button { display: flex; align-items: center; text-align: left; gap: 10px; width: 100%; padding: 9px 0; border-bottom: 1px solid var(--line) }
+#players button:hover:not(:disabled) b, .market-foot { color: var(--red) }
+button:disabled { cursor: default }
+.pos { font-size: .7rem; font-weight: 800; background: var(--paper); color: var(--text); text-align: center; width: 40px; padding: 5px 0; border-radius: 8px; flex-shrink: 0 }
+.person { display: grid; min-width: 0; line-height: 1.45 }
+.person > * { white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
+.market small { display: block; color: var(--text); font-size: .8rem }
+.cost { margin-left: auto; font-variant-numeric: tabular-nums }
+.trade { font-size: 1.28rem; color: var(--red); font-weight: 700; min-width: 30px; text-align: center }
+button:disabled .trade { color: var(--text); font-size: .7rem }
+.pages { font-size: .88rem; padding: 9px 0; font-variant-numeric: tabular-nums }
+.pages button { padding: 9px; border-radius: 11px; background: var(--paper); border: 1px solid var(--line) }
+.pages button:disabled { opacity: .4 }
+.pages svg { width: 19px; height: 19px }
+#previous svg { transform: rotate(180deg) }
+.market-foot { font-size: .88rem; font-weight: 700; margin: 5px 0 9px; flex-wrap: wrap }
+.market-foot button { color: var(--text) }
+dialog { width: min(92%, 425px); padding: 26px; color: var(--ink); background: var(--paper); border: none; border-radius: 23px; box-shadow: 0 10px 70px #08041255 }
+dialog::backdrop { background: #0e0819a8 }
+body:has(dialog[open]) { overflow: hidden }
+.market-actions { margin-top: 20px }
+.market-actions button { padding: 11px 16px; font-weight: 700; border-radius: 13px; background: var(--soft); font-size: .94rem }
+#confirm { color: #fff; background: #d20a2e }
+#confirm:disabled { opacity: .5 }
+#balance:has(+ div button:disabled) { color: var(--red) }
+@media (max-width: 1110px) {
+  nav { gap: 13px; margin-right: 0 }
+  nav a { font-size: .83rem }
+}
+@media (max-width: 880px) {
+  .workshop { grid-template-columns: minmax(0, 1fr) }
+  .tutorial ol + h2 { margin-top: 32px }
+  .tutorial li + li { margin-top: 15px }
+}
+@media (max-width: 540px) {
+  .tutorial li { font-size: .95rem; grid-template-columns: 30px 1fr; gap: 12px }
+  .tutorial li::before { height: 30px; border-radius: 10px }
+  .market { margin-inline: -5px; padding: 17px 14px }
+  .market-top { flex-wrap: wrap }
+  .market-top span { font-size: .78rem }
+  .market small { font-size: .74rem }
+  .filters { grid-template-columns: 1fr 1fr }
+  #players button { gap: 6px; font-size: .85rem }
+  .pos { width: 33px; font-size: .65rem }
+  .trade { min-width: 22px }
+  dialog { padding: 20px }
+  .market-actions button { padding-inline: 11px; font-size: .86rem }
+}
+@media (max-width: 365px) {
+  .filters { grid-template-columns: minmax(0, 1fr) }
+}
+@media (prefers-color-scheme: dark) {
+  .market, dialog { color-scheme: dark }
+  .tutorial li::before { background: #ff668026 }
+}
 @media (prefers-reduced-motion: no-preference) {
   html { scroll-behavior: smooth }
   .primary, .league-list a { transition: background-color .18s, color .18s }

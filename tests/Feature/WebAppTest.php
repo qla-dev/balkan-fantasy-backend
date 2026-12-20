@@ -48,20 +48,45 @@ class WebAppTest extends TestCase
                 ->assertSee('href="/login'.$query.'">'.$label, false)
                 ->assertSee('id="rules"', false)
                 ->assertSee('id="scoring"', false)
-                ->assertSee('href="/match/sp-9000000005'.$query.'"', false)
+                ->assertSee('href="/match/sp-17377961'.$query.'"', false)
+                ->assertSee('href="/standings/world'.$query.'"', false)
+                ->assertSee('id="transfers"', false)->assertSee('id="outgoing"', false)
+                ->assertSee('M. Livaja')->assertSee('I. Banić')
+                ->assertDontSee('Demo ·')->assertDontSee('Izmišljeni')
                 ->assertDontSee('/_expo/')->assertDontSee('adsbygoogle.js')
                 ->assertDontSee('Sve utakmice')->assertDontSee('Istraži igru bez prijave');
             $this->assertSame(11, substr_count($page->getContent(), 'data-shirt'));
             $this->assertSame(8, substr_count($page->getContent(), 'class="tactics '));
+            foreach (['BiH','Croatia','Serbia','Slovenia','Montenegro'] as $country) {
+                $page->assertSee('href="/standings/'.$country.$query.'"', false);
+            }
             $this->assertEmpty($page->headers->getCookies());
         }
         $this->get('/?lang=unknown')->assertOk()->assertSee('Započni odmah');
         Http::assertNothingSent();
     }
 
+    public function test_home_squad_is_affordable_and_covers_all_five_leagues(): void
+    {
+        $data = json_decode(file_get_contents(resource_path('home-players.json')), true, flags: JSON_THROW_ON_ERROR);
+        $players = [];
+        foreach ($data['clubs'] as $club) {
+            foreach ($club['players'] as $player) {
+                $this->assertArrayNotHasKey($player['id'], $players);
+                $players[$player['id']] = $player + ['country' => $club['country'], 'club' => $club['name']];
+            }
+        }
+        $this->assertGreaterThan(1000, count($players));
+        $squad = array_map(fn ($id) => $players[$id], $data['squad']);
+        $this->assertSame(15, count(array_unique(array_column($squad, 'club'))));
+        $this->assertSame([3, 3, 3, 3, 3], array_values(array_count_values(array_column($squad, 'country'))));
+        $this->assertSame(['GKP' => 2, 'DEF' => 5, 'MID' => 5, 'FWD' => 3], array_count_values(array_column($squad, 'pos')));
+        $this->assertLessThanOrEqual(1000, array_sum(array_column($squad, 'cost')));
+    }
+
     public function test_team_and_direct_links_serve_the_same_expo_build(): void
     {
-        foreach (['/?team=1', '/login', '/oauthredirect', '/matches', '/setup', '/match/321', '/player/sp-23', '/league/1', '/transfer/sp-17'] as $url) {
+        foreach (['/?team=1', '/login', '/oauthredirect', '/matches', '/setup', '/match/321', '/player/sp-23', '/league/1', '/standings/world', '/standings/BiH', '/transfer/sp-17'] as $url) {
             $page = $this->get($url)->assertOk();
             $this->assertSame(public_path('index.html'), $page->baseResponse->getFile()->getPathname());
         }

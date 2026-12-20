@@ -4,7 +4,9 @@ Laravel 12 serves the Expo Router web build and HTTP API on Leftor. Northflank r
 
 ## Public preview
 
-Laravel renders the public guide at `/` in Bosnian, English or German. Both start buttons open `/login`. The web team tab uses `/?team=1` so reloading it returns to the game. The formation picker and scoring example in `public/home/` run locally. Guests use the bundled fixtures from `native/data/demoFootball.web.ts` for all five tables, match events, statistics and lineups. The browser opens the football WebSocket and enables its HTTP fallback only after the session lookup returns an account. Signing out disposes the live connection and pending retries. The relay itself and the iOS and Android apps retain their existing behaviour.
+Laravel renders the public guide at `/` in Bosnian, English or German. Both start buttons open `/login`. The web team tab uses `/?team=1` so reloading it returns to the game. The pitch and transfer list use the saved player prices and clubs in `resources/home-players.json`. Transfers on the guide last until the visitor leaves or reloads the page. The public standings use the fictional teams from the store screenshots in `native/data/demoStandings.web.ts`. Archived match events, statistics and lineups come from `native/data/derbies.web.json`. The browser opens the football WebSocket and enables its HTTP fallback only after the session lookup returns an account.
+
+To update the snapshot manually, run `node scripts/snapshot-home.mjs` from the backend checkout with Node 24+ and the sibling native project installed. The script connects once to the relay and checks the five archived matches and the 15-player squad before writing the files. Adjust the squad IDs if positions, prices or club affiliations have changed. Run `node scripts/build-web.mjs` after updating the archive. No scheduled job or database migration is needed.
 
 ## Match advertising
 
@@ -17,7 +19,8 @@ The Expo source supplies the AdSense ownership tag, `ads.txt` and `app-ads.txt`.
 
 | URL | Purpose |
 | --- | --- |
-| `/`, `/login`, `/setup`, `/matches`, `/match/sp-9000000005`, `/match/sp-123` | Expo Router screens and direct links |
+| `/` | Public fantasy guide and transfer practice |
+| `/?team=1`, `/login`, `/setup`, `/matches`, `/match/sp-17377961`, `/standings/world` | Expo Router screens and direct links |
 | `/endpoints/auth/session` | Current manager, sign-in challenge and public Google web client ID |
 | `/endpoints/auth/google`, `/endpoints/auth/apple`, `/endpoints/auth/logout` | Session actions via POST with a CSRF token |
 | `/endpoints/auth/delete-profile` | POST with a CSRF token and `{"confirmed": true}` deletes the signed-in fantasy profile and ends the session |

@@ -37,7 +37,7 @@
     <header class="wrap">
         <a class="brand" href="/{{ $query }}"><svg aria-hidden="true"><use href="#brand"/></svg>Balkan Fantasy</a>
         <nav>
-            @foreach (['rules','scoring','competitions','leagues'] as $section)
+            @foreach (['rules','transfers','scoring','competitions','leagues'] as $section)
                 <a href="#{{ $section }}">{{ $copy[$section] }}</a>
             @endforeach
         </nav>
@@ -51,7 +51,7 @@
         </details>
         <a class="login" href="/login{{ $query }}">{{ $copy['login'] }}</a>
     </header>
-    <div class="hero wrap">
+    <div class="hero wrap" id="formation">
         <div class="lead">
             <div class="flags">
                 @foreach ($leagues as $i => [$country, $flag, $name])
@@ -66,6 +66,7 @@
     </div>
 </div>
 <main>
+    @include('home.transfers')
     <section class="wrap" id="rules">
         <div class="kicker">{{ $copy['rules'] }}</div>
         <h2>{{ $copy['how'] }}</h2>
@@ -125,23 +126,29 @@
         <p class="invite">{{ $copy['invite'] }}</p>
     </section>
     <section class="wrap" id="leagues">
-        <div class="kicker">{{ $copy['demo'] }}</div>
         <h2>{{ $copy['leagues'] }}</h2>
         <div class="columns">
             <div class="league-list">
+                <a href="/standings/world{{ $query }}">
+                    <svg class="cup" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">
+                        <path d="M6 3h12v6a6 6 0 0 1-12 0zM6 5H2v2c0 3 2 5 5 5m11-7h4v2c0 3-2 5-5 5M12 15v4m-5 2h10m-8 0 3-3 3 3"/>
+                    </svg>
+                    <span>{{ $copy['world'] }}<small>Balkan Fantasy</small></span>
+                    <svg aria-hidden="true"><use href="#arrow"/></svg>
+                </a>
                 @foreach ($leagues as $i => [$country, $flag, $name])
-                    <a href="/league/{{ $country }}{{ $query }}">
+                    <a href="/standings/{{ $country }}{{ $query }}">
                         <img src="/home/flags/{{ $flag }}.png" width="32" height="16" alt="">
                         <span>{{ $name }}<small>{{ $copy['countries'][$i] }}</small></span>
                         <svg aria-hidden="true"><use href="#arrow"/></svg>
                     </a>
                 @endforeach
             </div>
-            <a class="match" href="/match/sp-9000000005{{ $query }}">
-                <strong>WWIN Liga BiH</strong>
+            <a class="match" href="/match/sp-17377961{{ $query }}">
+                <strong>WWIN Liga BiH · 24. 10. 2026.</strong>
                 <div class="result">
                     <span><svg aria-hidden="true"><use href="#kit" x="36" y="31" fill="#951937" stroke="#eeddea" stroke-width="1.5"/><path d="M28 7Q36 21 44 7M6 24L15 30M57 30L66 24" fill="none" stroke="white" stroke-width="3"/></svg>Sarajevo</span>
-                    <b>2 – 1</b>
+                    <b>2 – 0</b>
                     <span><svg aria-hidden="true"><use href="#kit" x="36" y="31" fill="#1e55a0" stroke="#b1c6e4" stroke-width="1.5"/><path d="M24 10V56M32 11V57M40 11V57M48 10V56" stroke="white" stroke-width="4"/><path d="M28 7Q36 21 44 7" stroke="#1a2958" stroke-width="4" fill="none"/></svg>Željezničar</span>
                 </div>
                 <span class="details">{{ $copy['details'] }} <svg aria-hidden="true"><use href="#arrow"/></svg></span>

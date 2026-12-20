@@ -1,11 +1,5 @@
 @php
     $index = 0;
-    $kits = [
-        ['#ffc329','#282130',1], ['#2562c2','#fff',2], ['#fff','#143583',4,'stripes'],
-        ['#941738','#fff',5], ['#fff','#d72531',3,'sash'], ['#602da3','#fff',8],
-        ['#f43343','#fff',6,'stripes'], ['#129a6b','#fff',10], ['#fff','#1a315c',7],
-        ['#1545ba','#fff',9,'stripes'], ['#db232d','#fff',11],
-    ];
 @endphp
 <div class="board">
     <svg viewBox="0 0 540 398" class="pitch" aria-hidden="true">
@@ -31,37 +25,43 @@
         <g fill="none" stroke="white" stroke-width="3" opacity=".85">
             <path d="M225 30V4H315V30M225 4L216 31M315 4L324 31"/>
         </g>
-        @foreach ([1, 4, 3, 3] as $row => $count)
+        @foreach ([1, 4, 4, 2] as $row => $count)
             @for ($col = 0; $col < $count; ++$col)
                 @php
-                    $kit = $kits[$index++];
-                    $x = 270 + ($col - ($count - 1) / 2) * [0, 108, 132, 144][$row];
-                    $y = [65, 149, 235, 323][$row];
+                    $player = $squad[$index++];
+                    $base = $row ? $player['kit'][0] : $player['kit'][3];
+                    $trim = $row ? $player['kit'][1] : '#ffffff';
+                    $x = 270 + ($col - ($count - 1) / 2) * [0, 108, 112, 144][$row];
+                    $y = [54, 139, 224, 311][$row];
                 @endphp
-                <g data-shirt transform="translate({{ $x }} {{ $y }})">
-                    <ellipse cy="29" rx="23" ry="4" fill="#002f27" opacity=".25"/>
-                    <use href="#kit" fill="{{ $kit[0] }}" stroke="#111829" stroke-opacity=".3"/>
-                    @if (($kit[3] ?? '') === 'stripes')
-                        <path d="M-13-22V25M-4-21V26M5-21V26M14-22V25" stroke="{{ $kit[1] }}" stroke-width="4"/>
-                    @elseif (($kit[3] ?? '') === 'sash')
-                        <path d="M-18 9L13-22L20-19L-18 20Z" fill="{{ $kit[1] }}"/>
-                    @endif
+                <g data-shirt transform="translate({{ $x }} {{ $y }})" style="--shirt:{{ $base }};--trim:{{ $trim }}">
+                    <use href="#kit" fill="var(--shirt)" stroke="#111829" stroke-opacity=".3"/>
+                    <path class="pattern" fill="var(--trim)"/>
                     <use href="#kit" fill="url(#fabric)"/>
                     <path d="M-9-24Q0-9 9-24Q0-20-9-24Z" fill="#171623"/>
-                    <path d="M-9-24Q0-9 9-24M-30-7L-20-1M20-1L30-7" stroke="{{ $kit[1] }}" stroke-width="2.5" fill="none"/>
-                    <path d="M-17-5L-15-14M17-5L15-14M-17 22Q0 25 17 22" stroke="#000" stroke-opacity=".14" fill="none"/>
-                    <text y="14" font-size="24" font-weight="900" fill="{{ $kit[1] }}" text-anchor="middle" stroke="{{ $kit[0] }}" stroke-width="3" paint-order="stroke">{{ $kit[2] }}</text>
-                    @if (in_array($kit[2], [9,10]))
-                        <circle cx="24" cy="13" r="11" fill="{{ $kit[2] === 9 ? '#ffd250' : '#191723' }}" stroke="white" stroke-width="1.6"/>
-                        <text x="24" y="18" text-anchor="middle" font-size="14" font-weight="900" fill="{{ $kit[2] === 9 ? '#191723' : 'white' }}">{{ $kit[2] === 9 ? 'C' : 'V' }}</text>
-                    @endif
+                    <path d="M-9-24Q0-9 9-24M-30-7L-20-1M20-1L30-7" stroke="var(--trim)" stroke-width="2.5" fill="none"/>
+                    <text class="number" y="15" font-size="24" font-weight="900" fill="var(--trim)" text-anchor="middle" stroke="var(--shirt)" stroke-width="3" paint-order="stroke">{{ $player['number'] }}</text>
+                    <g class="armband" visibility="hidden">
+                        <circle cx="25" cy="10" r="12" fill="#ffd250" stroke="white" stroke-width="1.6"/>
+                        <text x="25" y="15" text-anchor="middle" font-size="15" font-weight="900" fill="#191723">C</text>
+                    </g>
+                    <rect class="tag" x="-50" y="23" width="100" height="24" rx="6" fill="#101622" fill-opacity=".96"/>
+                    <text class="name" y="41" font-size="17" font-weight="700" fill="#fff" text-anchor="middle">{{ $player['short'] }}</text>
                 </g>
             @endfor
         @endforeach
     </svg>
     <div class="shape-picker">
         <button type="button" data-step="-1" aria-label="{{ $copy['previous'] }}"><svg><use href="#arrow"/></svg></button>
-        <span>{{ $copy['formation'] }}<strong id="shape" aria-live="polite">4-3-3</strong></span>
+        <span>{{ $copy['formation'] }}<strong id="shape" aria-live="polite">4-4-2</strong></span>
         <button type="button" data-step="1" aria-label="{{ $copy['next'] }}"><svg><use href="#arrow"/></svg></button>
     </div>
+    <details class="bench-list">
+        <summary>{{ $copy['market']['bench'] }}</summary>
+        <ul id="bench-list">
+            @foreach (array_slice($squad, 11) as $player)
+                <li>{{ $player['short'] }}</li>
+            @endforeach
+        </ul>
+    </details>
 </div>

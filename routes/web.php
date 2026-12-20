@@ -12,7 +12,18 @@ Route::get('/', function (Request $request) {
     $language = $request->query('lang');
     app()->setLocale(in_array($language, ['bs', 'en', 'de'], true) ? $language : 'bs');
 
-    return response()->view('home', ['copy' => __('home')])->header('Cache-Control', 'no-cache');
+    $directory = json_decode(file_get_contents(resource_path('home-players.json')), true, flags: JSON_THROW_ON_ERROR);
+    $players = [];
+    foreach ($directory['clubs'] as $club) {
+        foreach ($club['players'] as $player) {
+            $players[$player['id']] = $player + ['club' => $club['name'], 'kit' => $club['kit']];
+        }
+    }
+
+    return response()->view('home', [
+        'copy' => __('home'), 'directory' => $directory, 'playerCount' => count($players),
+        'squad' => array_map(fn ($id) => $players[$id], $directory['squad']),
+    ])->header('Cache-Control', 'no-cache');
 })->withoutMiddleware('web');
 
 Route::get('/{document}', function (Request $request, string $document) {

@@ -23,7 +23,30 @@ return [
     'classic' => 'Classic league', 'classicText' => 'Your gameweek points add up. If you have 145 points after two gameweeks and earn another 78, your total goes up to 223.',
     'duels' => 'Fantacalcio duels', 'duelsText' => 'Play one opponent per gameweek in a private league. Win 78 to 75 and you earn 3 points in the table. A draw earns 1 and a loss earns 0.',
     'invite' => 'Choose Create league under Leagues, pick the rules and share the code with friends. Everyone plays with their existing squad.',
-    'leagues' => 'League tables', 'demo' => 'Demo · Fictional scores and statistics', 'details' => 'Stats and lineups',
+    'leagues' => 'Fantasy standings', 'world' => 'World rank', 'details' => 'Stats and lineups',
+    'transfers' => 'Transfers', 'guide' => 'Squads and transfers',
+    'tutorial' => [
+        'How do I build my squad?' => [
+            'Sign in, enter your team and manager names, choose the country you represent and design your crest.',
+            'Pick a formation. Fill all 15 places yourself or use Auto pick. Your total budget is 100 million.',
+            'Check the starting eleven and four substitutes. Save your team, then choose a captain and vice-captain on the pitch.',
+        ],
+        'How do I make a transfer?' => [
+            'In Transfers, select the player you want to sell. Add his selling price to your bank balance to find your budget.',
+            'Search for a replacement in the same position. Compare prices and keep no more than two players from any club.',
+            'Confirm the transfer before kick-off. You start with three free transfers. Check how many are left above the pitch.',
+        ],
+    ],
+    'trial' => 'Try a transfer', 'players' => 'Players', 'clubs' => 'Clubs',
+    'trialIntro' => 'Pick a new player for Bordo Stars. Changes appear on the pitch above and only apply to this page.',
+    'market' => [
+        'search' => 'Find a player or club', 'allClubs' => 'All clubs', 'allPositions' => 'All positions',
+        'bank' => 'Bank', 'inTeam' => 'In squad', 'incoming' => 'Player in', 'outgoing' => 'Player out',
+        'after' => 'Bank after transfer', 'confirm' => 'Confirm transfer', 'cancel' => 'Cancel',
+        'insufficient' => 'You cannot afford this transfer.', 'limit' => 'Only two players per club are allowed.',
+        'empty' => 'No players match these filters.', 'prev' => 'Previous players', 'next' => 'Next players',
+        'reset' => 'Undo transfers', 'view' => 'View squad', 'bench' => 'Bench', 'asOf' => 'Prices as of',
+    ],
     'countries' => ['Bosnia and Herzegovina', 'Croatia', 'Serbia', 'Slovenia', 'Montenegro'],
     'ready' => 'Who will captain your team?', 'social' => 'Sign in with Google or Apple to pick your squad.',
 ];

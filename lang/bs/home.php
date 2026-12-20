@@ -23,7 +23,30 @@ return [
     'classic' => 'Klasična liga', 'classicText' => 'Bodovi se sabiraju iz kola u kolo. Ako poslije dva kola imaš 145 bodova i osvojiš još 78, na novoj tabeli imaš 223 boda.',
     'duels' => 'Fantacalcio dueli', 'duelsText' => 'U privatnoj ligi igraš protiv jednog protivnika po kolu. Rezultat 78 prema 75 donosi ti 3 boda za pobjedu. Remi vrijedi 1 bod, a poraz 0.',
     'invite' => 'U Ligama odaberi Kreiraj ligu, izaberi pravila i podijeli kod s prijateljima. Svako igra sa svojim postojećim timom.',
-    'leagues' => 'Tabele liga', 'demo' => 'Demo · Izmišljeni rezultati i statistike', 'details' => 'Statistika i sastavi',
+    'leagues' => 'Fantasy poredak', 'world' => 'Svjetski plasman', 'details' => 'Statistika i sastavi',
+    'transfers' => 'Transferi', 'guide' => 'Sastav i transferi',
+    'tutorial' => [
+        'Kako sastaviti tim?' => [
+            'Prijavi se, upiši ime tima i menadžera, odaberi državu takmičenja i napravi grb.',
+            'Odaberi formaciju. Popuni 15 mjesta ručno ili pritisni Automatski odabir. Za cijeli tim imaš 100 miliona.',
+            'Provjeri prvih 11 i četiri rezerve. Sačuvaj tim, zatim na terenu odaberi kapitena i zamjenika.',
+        ],
+        'Kako napraviti transfer?' => [
+            'U kartici Transferi pritisni igrača koji izlazi iz tima. Njegova prodajna cijena i novac u banci čine budžet za zamjenu.',
+            'Pronađi igrača na istoj poziciji. Poredi cijene i provjeri da u ekipi imaš najviše dva igrača iz istog kluba.',
+            'Potvrdi transfer prije početka kola. Počinješ s tri slobodna transfera. Preostali broj vidiš iznad terena.',
+        ],
+    ],
+    'trial' => 'Isprobaj transfer', 'players' => 'Igrači', 'clubs' => 'Klubovi',
+    'trialIntro' => 'Izaberi pojačanje za Bordo Stars. Promjene vidiš na terenu iznad i vrijede samo na ovoj stranici.',
+    'market' => [
+        'search' => 'Pronađi igrača ili klub', 'allClubs' => 'Svi klubovi', 'allPositions' => 'Sve pozicije',
+        'bank' => 'Banka', 'inTeam' => 'U timu', 'incoming' => 'Dolazi', 'outgoing' => 'Odlazi',
+        'after' => 'Banka nakon transfera', 'confirm' => 'Potvrdi transfer', 'cancel' => 'Odustani',
+        'insufficient' => 'Nemaš dovoljno novca za ovu zamjenu.', 'limit' => 'Najviše dva igrača iz istog kluba.',
+        'empty' => 'Nema igrača za odabrane filtere.', 'prev' => 'Prethodni igrači', 'next' => 'Sljedeći igrači',
+        'reset' => 'Poništi transfere', 'view' => 'Pogledaj sastav', 'bench' => 'Klupa', 'asOf' => 'Cijene na dan',
+    ],
     'countries' => ['Bosna i Hercegovina', 'Hrvatska', 'Srbija', 'Slovenija', 'Crna Gora'],
     'ready' => 'Ko će biti tvoj kapiten?', 'social' => 'Prijavi se putem Googlea ili Applea i sastavi svoj tim.',
 ];
