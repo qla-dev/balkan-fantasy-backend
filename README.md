@@ -2,9 +2,13 @@
 
 Laravel 12 serves the Expo Router web build and HTTP API on Leftor. Northflank runs the live football WebSocket. The release in `public/` comes from the separate [native project](https://github.com/qla-dev/balkan-fantasy). The web server needs PHP 8.2+ and the extensions in `composer.lock`. The repository includes Composer and the prebuilt Expo release.
 
+## Public preview
+
+The web home page shows a game guide and a sample competition before sign-in. The login screen also links to the preview. Guests use the bundled fixtures from `native/data/demoFootball.web.ts` for all five tables, match events, statistics and lineups. The browser opens the football WebSocket and enables its HTTP fallback only after the session lookup returns an account. Signing out disposes the live connection and pending retries. The relay itself and the iOS and Android apps retain their existing behaviour.
+
 ## Match advertising
 
-The Expo source supplies the AdSense ownership tag, `ads.txt` and `app-ads.txt`. On localhost, append `?previewAds=1` to a match URL to preview the two sizes without requesting live ads. The match list and match details skip placements with too little content. These screens use Croatian for the Bosnian app setting, and retain English and German for those settings. The rest of the interface keeps the manager's chosen language.
+The Expo source supplies the AdSense ownership tag, `ads.txt` and `app-ads.txt`. The guest demo and login screens never request ads. While signed in and connected on the web, the feed can show a single ad when at least four matches are visible and the round has scores for every match. A match needs a known score, loaded events and stats, at least three events and three highlights to show one ad. These are local placement choices. On localhost, append `?previewAds=1` to an eligible match URL to preview the placement without requesting live ads. The two match screens use Croatian for the Bosnian app setting and retain English and German for those settings.
 
 * The website uses two manually placed AdSense display units, 300 × 250 and 320 × 50. Check site approval and Privacy & messaging in AdSense. Leave Auto ads off to keep ads within the configured placements.
 * The Android and iOS entries in `native/ads.json` each have an AdMob app ID and two Banner unit IDs. Rebuild both native clients after changing app IDs. Development and EAS preview builds use Google's test banners. Production builds check consent through the Google User Messaging Platform before requesting ads.
@@ -13,7 +17,7 @@ The Expo source supplies the AdSense ownership tag, `ads.txt` and `app-ads.txt`.
 
 | URL | Purpose |
 | --- | --- |
-| `/`, `/login`, `/setup`, `/matches`, `/match/123` | Expo Router screens and direct links |
+| `/`, `/login`, `/setup`, `/matches`, `/match/sp-9000000005`, `/match/sp-123` | Expo Router screens and direct links |
 | `/endpoints/auth/session` | Current manager, sign-in challenge and public Google web client ID |
 | `/endpoints/auth/google`, `/endpoints/auth/apple`, `/endpoints/auth/logout` | Session actions via POST with a CSRF token |
 | `/endpoints/auth/delete-profile` | POST with a CSRF token and `{"confirmed": true}` deletes the signed-in fantasy profile and ends the session |
